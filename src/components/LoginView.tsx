@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, FileText, KeyRound, ShieldCheck, Sparkles } from "lucide-react";
-import { getInitials } from "@/lib/format";
+import { ArrowRight, FileText } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { getAvatarToneClass, getInitials } from "@/lib/format";
 import type { PublicUser } from "@/types/domain";
 
 interface LoginViewProps {
@@ -64,126 +65,125 @@ export function LoginView({ demoUsers }: LoginViewProps) {
       router.push("/");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError("Network error. Try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-slate-50 via-white to-slate-100 px-4 py-10">
-      <div className="w-full max-w-4xl">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-sm">
-            <FileText className="h-6 w-6" />
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10">
+      <ThemeToggle className="absolute right-4 top-4 border border-border bg-surface" />
+
+      <main className="w-full max-w-3xl">
+        <div className="mb-8 flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-fg shadow-xs">
+            <FileText className="h-4 w-4" />
+          </span>
+          <div>
+            <h1 className="text-xl font-semibold tracking-tight text-text">
+              Ajaia Docs
+            </h1>
+            <p className="text-xs text-text-subtle">
+              Sign in to access shared documents
+            </p>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Ajaia Docs
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Lightweight collaborative document editor with file import, role-based sharing,
-            and version history.
-          </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          {/* Instant Reviewer Demo Accounts */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <Sparkles className="h-4 w-4 text-blue-600" />
-                One-Click Demo Accounts
-              </h2>
-              <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-700">
-                Reviewer Ready
-              </span>
-            </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-              Jump directly into a seeded workspace to test document editing, file import,
-              and Owner / Editor / Viewer sharing permissions. You can also switch demo
-              users anytime from the top-right menu.
-            </p>
+        <div className="grid gap-5 md:grid-cols-2">
+          {/* Demo accounts */}
+          <section
+            aria-label="Demo accounts"
+            className="panel-surface flex flex-col justify-between p-5"
+          >
+            <div>
+              <h2 className="text-xs font-semibold text-text">Demo accounts</h2>
+              <p className="mt-1 text-xs text-text-subtle">
+                Select a seeded user to inspect owned and shared document permissions.
+              </p>
 
-            <div className="mt-4 space-y-2.5">
-              {demoUsers.map((demo) => (
-                <button
-                  key={demo.id}
-                  type="button"
-                  disabled={switchingEmail !== null}
-                  onClick={() => handleDemoLogin(demo.email)}
-                  className="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-blue-300 hover:bg-blue-50/50 disabled:opacity-60"
-                >
-                  <span
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
-                    style={{ backgroundColor: demo.avatarColor }}
+              <div className="mt-4 space-y-2">
+                {demoUsers.map((demo) => (
+                  <button
+                    key={demo.id}
+                    type="button"
+                    disabled={switchingEmail !== null}
+                    onClick={() => void handleDemoLogin(demo.email)}
+                    className="group ui-transition ui-press flex w-full items-center gap-3 rounded-lg border border-border bg-bg/60 p-2.5 text-left hover:border-border-strong hover:bg-surface-subtle disabled:opacity-60"
                   >
-                    {getInitials(demo.name)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-slate-900">{demo.name}</p>
-                    <p className="truncate text-xs text-slate-500">
-                      {demo.title} · {demo.email}
-                    </p>
-                  </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
-                </button>
-              ))}
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-accent-fg ${getAvatarToneClass(demo.id)}`}
+                    >
+                      {getInitials(demo.name)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium text-text">{demo.name}</p>
+                      <p className="truncate font-mono text-[11px] text-text-subtle">
+                        {demo.email}
+                      </p>
+                    </div>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-text" />
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="mt-4 flex items-center gap-2 rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-              <KeyRound className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-              <span>
-                Demo credentials password:{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-800">
-                  demo1234
-                </code>
-              </span>
-            </div>
-          </div>
+            <p className="mt-4 border-t border-border pt-3 text-[11px] text-text-subtle">
+              Demo password: <code className="font-mono text-text">demo1234</code>
+            </p>
+          </section>
 
-          {/* Standard Email / Password Sign-In or Registration */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="flex rounded-lg bg-slate-100 p-1">
+          {/* Email / Password form */}
+          <section aria-label="Email sign in" className="panel-surface p-5">
+            <div
+              role="tablist"
+              aria-label="Authentication mode"
+              className="grid grid-cols-2 rounded-lg border border-border bg-surface-subtle p-0.5"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={mode === "login"}
                 onClick={() => {
                   setMode("login");
                   setError(null);
                 }}
-                className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition ${
+                className={`ui-transition h-8 rounded-md text-xs font-medium ${
                   mode === "login"
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-surface text-text shadow-2xs"
+                    : "text-text-muted hover:text-text"
                 }`}
               >
-                Sign In
+                Sign in
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={mode === "register"}
                 onClick={() => {
                   setMode("register");
                   setError(null);
                   setEmail("");
                   setPassword("");
                 }}
-                className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition ${
+                className={`ui-transition h-8 rounded-md text-xs font-medium ${
                   mode === "register"
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-surface text-text shadow-2xs"
+                    : "text-text-muted hover:text-text"
                 }`}
               >
-                Create Account
+                Create account
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
               {mode === "register" && (
                 <div>
                   <label
                     htmlFor="auth-name"
-                    className="mb-1 block text-xs font-medium text-slate-700"
+                    className="mb-1 block text-xs font-medium text-text-muted"
                   >
-                    Full Name
+                    Full name
                   </label>
                   <input
                     id="auth-name"
@@ -192,7 +192,7 @@ export function LoginView({ demoUsers }: LoginViewProps) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Jordan Lee"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                    className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-text placeholder:text-text-subtle"
                   />
                 </div>
               )}
@@ -200,9 +200,9 @@ export function LoginView({ demoUsers }: LoginViewProps) {
               <div>
                 <label
                   htmlFor="auth-email"
-                  className="mb-1 block text-xs font-medium text-slate-700"
+                  className="mb-1 block text-xs font-medium text-text-muted"
                 >
-                  Work Email
+                  Email
                 </label>
                 <input
                   id="auth-email"
@@ -210,15 +210,15 @@ export function LoginView({ demoUsers }: LoginViewProps) {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@company.com"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  placeholder="name@company.com"
+                  className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-text placeholder:text-text-subtle"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="auth-password"
-                  className="mb-1 block text-xs font-medium text-slate-700"
+                  className="mb-1 block text-xs font-medium text-text-muted"
                 >
                   Password
                 </label>
@@ -230,12 +230,12 @@ export function LoginView({ demoUsers }: LoginViewProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-text placeholder:text-text-subtle"
                 />
               </div>
 
               {error && (
-                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                <div className="rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger">
                   {error}
                 </div>
               )}
@@ -243,26 +243,18 @@ export function LoginView({ demoUsers }: LoginViewProps) {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-60"
+                className="btn-primary w-full"
               >
                 {loading
-                  ? "Working..."
+                  ? "Working…"
                   : mode === "login"
-                    ? "Sign in with Email"
-                    : "Create Workspace Account"}
+                    ? "Sign in"
+                    : "Create account"}
               </button>
             </form>
-
-            <div className="mt-5 flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-500">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-              <span>
-                Sessions use signed HttpOnly cookies and every document action verifies
-                ownership or share role on the server.
-              </span>
-            </div>
-          </div>
+          </section>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

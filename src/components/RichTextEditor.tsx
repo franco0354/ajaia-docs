@@ -55,10 +55,10 @@ function ToolbarButton({
       title={label}
       aria-label={label}
       aria-pressed={active}
-      className={`inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-xs font-medium transition ${
+      className={`ui-transition ui-press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xs ${
         active
-          ? "bg-blue-100 text-blue-700"
-          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          ? "bg-accent-soft text-accent"
+          : "text-text-muted hover:bg-surface-subtle hover:text-text"
       } disabled:cursor-not-allowed disabled:opacity-40`}
     >
       {children}
@@ -81,7 +81,7 @@ export function RichTextEditor({
       }),
       Underline,
       Placeholder.configure({
-        placeholder: "Start writing your document, or import a .txt, .md, or .docx file…",
+        placeholder: "Write something, or import a .txt, .md, or .docx file…",
       }),
       CharacterCount,
       LinkExtension.configure({
@@ -101,14 +101,12 @@ export function RichTextEditor({
     },
   });
 
-  // Sync editable state dynamically if permissions change
   useEffect(() => {
     if (editor && editor.isEditable !== editable) {
       editor.setEditable(editable);
     }
   }, [editor, editable]);
 
-  // Sync content only when an external mutation occurs (version restore or file import append)
   useEffect(() => {
     if (!editor) return;
     const current = editor.getHTML();
@@ -123,10 +121,10 @@ export function RichTextEditor({
       {editable && (
         <div
           role="toolbar"
-          aria-label="Document formatting toolbar"
-          className="no-print sticky top-14 z-20 border-b border-slate-200 bg-white/95 backdrop-blur"
+          aria-label="Formatting toolbar"
+          className="no-print sticky top-14 z-20 border-b border-border bg-surface/90 backdrop-blur-sm"
         >
-          <div className="mx-auto flex max-w-[840px] flex-wrap items-center gap-0.5 px-4 py-1.5">
+          <div className="scrollbar-none mx-auto flex max-w-3xl flex-nowrap items-center gap-0.5 overflow-x-auto px-3 py-1.5 sm:px-6">
             <ToolbarButton
               label="Undo (Ctrl+Z)"
               disabled={!editor?.can().undo()}
@@ -142,10 +140,10 @@ export function RichTextEditor({
               <Redo2 className="h-4 w-4" />
             </ToolbarButton>
 
-            <div className="mx-1.5 h-5 w-px bg-slate-200" />
+            <div className="mx-1.5 h-4 w-px shrink-0 bg-border" />
 
             <ToolbarButton
-              label="Normal Text"
+              label="Normal text"
               active={editor?.isActive("paragraph")}
               onClick={() => editor?.chain().focus().setParagraph().run()}
             >
@@ -173,7 +171,7 @@ export function RichTextEditor({
               <Heading3 className="h-4 w-4" />
             </ToolbarButton>
 
-            <div className="mx-1.5 h-5 w-px bg-slate-200" />
+            <div className="mx-1.5 h-4 w-px shrink-0 bg-border" />
 
             <ToolbarButton
               label="Bold (Ctrl+B)"
@@ -204,24 +202,24 @@ export function RichTextEditor({
               <Strikethrough className="h-4 w-4" />
             </ToolbarButton>
             <ToolbarButton
-              label="Inline Code"
+              label="Inline code"
               active={editor?.isActive("code")}
               onClick={() => editor?.chain().focus().toggleCode().run()}
             >
               <Code className="h-4 w-4" />
             </ToolbarButton>
 
-            <div className="mx-1.5 h-5 w-px bg-slate-200" />
+            <div className="mx-1.5 h-4 w-px shrink-0 bg-border" />
 
             <ToolbarButton
-              label="Bulleted List"
+              label="Bulleted list"
               active={editor?.isActive("bulletList")}
               onClick={() => editor?.chain().focus().toggleBulletList().run()}
             >
               <List className="h-4 w-4" />
             </ToolbarButton>
             <ToolbarButton
-              label="Numbered List"
+              label="Numbered list"
               active={editor?.isActive("orderedList")}
               onClick={() => editor?.chain().focus().toggleOrderedList().run()}
             >
@@ -244,8 +242,8 @@ export function RichTextEditor({
         </div>
       )}
 
-      <div className="mx-auto w-full max-w-[840px] px-4 py-6 sm:px-6 sm:py-8">
-        <div className="print-paper tiptap-editor rounded-2xl border border-slate-200/90 bg-white px-7 py-8 shadow-xs sm:px-12 sm:py-11">
+      <div className="mx-auto w-full max-w-3xl px-3 py-5 sm:px-6 sm:py-8">
+        <div className="print-paper panel-surface tiptap-editor px-5 py-7 sm:px-12 sm:py-11">
           <EditorContent editor={editor} />
         </div>
       </div>

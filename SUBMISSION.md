@@ -7,7 +7,7 @@
 
 ## Live Links & Repository
 
-- **Live Deployed App:** https://ajaia-docs-web-production.up.railway.app
+- **Live Deployed App (Vercel):** https://ajaia-docs-zeta-liart.vercel.app
 - **Source Repository (GitHub):** https://github.com/franco0354/ajaia-docs
 - **Walkthrough Video URL:** See `WALKTHROUGH_VIDEO_URL.txt` (and submitted in the assessment portal)
 
@@ -34,7 +34,7 @@ You can also register a brand-new user via **Create Account** and share document
 3. **`ARCHITECTURE.md`** — Architecture decisions, prioritization rationale, security/RBAC model, persistence design, and 2–4 hour roadmap.
 4. **`AI_WORKFLOW.md`** — Practical AI-native engineering workflow note detailing tools used, speedups, rejected/modified outputs, and verification steps.
 5. **`SUBMISSION.md`** — This manifest listing all deliverables, credentials, working scope, deliberate cuts, and next steps.
-6. **`LIVE_URL.txt`** — Direct clickable live deployment URL (`https://ajaia-docs-web-production.up.railway.app`).
+6. **`LIVE_URL.txt`** — Direct clickable live deployment URL (`https://ajaia-docs-zeta-liart.vercel.app`).
 7. **`WALKTHROUGH_VIDEO_URL.txt`** — Link to the 3–5 minute walkthrough video.
 8. **`screenshots/`** — Production screenshots showing the Login/Demo Switcher, Dashboard (Owned vs. Shared), Rich-Text Editor, File Import modal, Sharing modal, and View-only shared mode + Version History.
 
@@ -62,7 +62,7 @@ A sample Markdown file (`sample-import.md`) is included in the project root to t
   - Import `.txt`, `.md`, or `.docx` (max 5 MB) into a new editable document or append into an active draft, with server-side validation, `.docx` ZIP header verification, and HTML sanitization.
   - Upload and download document-scoped attachments (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.txt`, `.md`, `.docx`, max 4 MB) served exclusively through authorized routes.
 - **Role-Based Sharing:** Document Owner can grant, upgrade/downgrade (`Editor` ↔ `Viewer`), and revoke access by email; dashboard visually separates **Owned by Me** and **Shared with Me** with role badges; server-side API authorization blocks unauthorized edits, shares, deletes, and reads (`403 Forbidden`).
-- **Persistence & Production Deployment:** Deployed on Railway with a mounted persistent `/data` volume and automatic atomic file-store writes locally (plus a private Vercel Blob adapter available via `BLOB_READ_WRITE_TOKEN`).
+- **Persistence & Production Deployment:** Deployed live on Vercel with a Private Vercel Blob store (`useCache: false` read-after-write consistency and authorized attachment streaming), plus an automatic atomic local filesystem adapter (`./data`) for zero-config local setup.
 - **Stretch Features Completed:** Role-based sharing (`Owner` / `Editor` / `Viewer`), Version History with one-click restore, and Export to Markdown (`.md`) + Print/Save as PDF.
 - **Automated Tests:** 12 Vitest tests across auth/session signing, file import/sanitization/validation, and repository persistence/RBAC boundaries.
 

@@ -33,28 +33,25 @@ export default async function DocumentPage({ params }: PageProps) {
 
   if (!doc) {
     return (
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-bg">
         <AppHeader
           currentUser={toPublicUser(currentUser)}
           demoUsers={demoUsers}
           storageMode={repo.adapter.mode}
         />
-        <main className="mx-auto max-w-lg px-4 py-20 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-200/80 text-slate-600">
-            <FileWarning className="h-6 w-6" />
+        <main className="mx-auto max-w-md px-4 py-20 text-center">
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-text-muted">
+            <FileWarning className="h-5 w-5" />
           </div>
-          <h1 className="mt-4 text-xl font-bold text-slate-900">
+          <h1 className="mt-4 text-xl font-semibold tracking-tight text-text">
             Document not found
           </h1>
-          <p className="mt-2 text-sm text-slate-500">
-            This document may have been deleted or the link may be incorrect.
+          <p className="mt-1.5 text-xs text-text-muted">
+            This document may have been deleted or the URL is incorrect.
           </p>
-          <Link
-            href="/"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Dashboard
+          <Link href="/" className="btn-primary mt-6">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to documents
           </Link>
         </main>
       </div>
@@ -64,30 +61,26 @@ export default async function DocumentPage({ params }: PageProps) {
   const accessRole = getDocumentAccessRole(doc, currentUser.id);
   if (!accessRole) {
     return (
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-bg">
         <AppHeader
           currentUser={toPublicUser(currentUser)}
           demoUsers={demoUsers}
           storageMode={repo.adapter.mode}
         />
-        <main className="mx-auto max-w-lg px-4 py-20 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
-            <ShieldAlert className="h-6 w-6" />
+        <main className="mx-auto max-w-md px-4 py-20 text-center">
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-danger/30 bg-danger-soft text-danger">
+            <ShieldAlert className="h-5 w-5" />
           </div>
-          <h1 className="mt-4 text-xl font-bold text-slate-900">
-            You don&apos;t have access to this document
+          <h1 className="mt-4 text-xl font-semibold tracking-tight text-text">
+            Access restricted
           </h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Signed in as <strong>{currentUser.email}</strong>. Ask the document owner (
-            {doc.ownerName}) to share it with you, or switch to another demo account in
-            the top-right menu.
+          <p className="mt-1.5 text-xs text-text-muted">
+            Signed in as <span className="font-mono">{currentUser.email}</span>. Ask{" "}
+            {doc.ownerName} for access, or switch demo accounts in the header.
           </p>
-          <Link
-            href="/"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Dashboard
+          <Link href="/" className="btn-primary mt-6">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to documents
           </Link>
         </main>
       </div>

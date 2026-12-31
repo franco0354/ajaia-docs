@@ -40,50 +40,45 @@ export function buildSeedUsers(nowIso: string): UserRecord[] {
 
 export function buildSeedDocuments(nowIso: string): DocumentRecord[] {
   const specHtml = sanitizeDocumentHtml(`
-    <h1>Q1 Collaborative Workspace — Product Spec</h1>
-    <p><strong>Status:</strong> Active Draft &nbsp;·&nbsp; <em>Owner:</em> Alice Chen</p>
-    <h2>1. Problem Statement</h2>
-    <p>Cross-functional teams at Ajaia currently scatter specs across Slack threads, local Markdown files, and ad-hoc docs. We need a <u>fast, focused collaborative editor</u> where teammates can write, import existing files, and share cleanly with clear permission boundaries.</p>
-    <h2>2. Core Milestones</h2>
+    <h2>Problem statement</h2>
+    <p>Product specs currently live across Slack threads, local Markdown files, and ad-hoc notes. We need a single workspace where teammates can draft, import existing files, and share with clear read or edit boundaries.</p>
+    <h2>Core scope</h2>
     <ol>
-      <li><strong>Rich-Text Editing:</strong> Headings, bold, italic, underline, lists, and reliable auto-save.</li>
-      <li><strong>File Import &amp; Attachments:</strong> Import <code>.txt</code>, <code>.md</code>, or <code>.docx</code> directly into editable documents, plus document-level file attachments.</li>
-      <li><strong>Role-Based Sharing:</strong> Owner, Editor, and Viewer access enforced server-side with a clear distinction between owned and shared docs.</li>
+      <li><strong>Rich-text editing:</strong> Headings, bold, italic, underline, lists, and reliable auto-save.</li>
+      <li><strong>File import and attachments:</strong> Convert <code>.txt</code>, <code>.md</code>, or <code>.docx</code> into editable drafts, and attach supporting reference files.</li>
+      <li><strong>Role-based sharing:</strong> Owner, editor, and viewer permissions enforced at the API boundary.</li>
     </ol>
-    <h2>3. Open Questions</h2>
+    <h2>Open decisions</h2>
     <ul>
-      <li>Should reviewers be able to export any document to clean Markdown and printable PDF? <strong>Yes — included in v1.</strong></li>
-      <li>What happens when someone edits an important spec? Automatic <em>Version History</em> snapshots allow one-click restoration.</li>
+      <li>Markdown and printable PDF export are included in v1.</li>
+      <li>Named checkpoints in <em>Version history</em> allow one-click recovery before major edits.</li>
     </ul>
     <blockquote>Prioritize depth, reliability, and clear authorization boundaries over feature sprawl.</blockquote>
   `);
 
   const onboardingHtml = sanitizeDocumentHtml(`
-    <h1>AI-Native Engineering Onboarding Guide</h1>
-    <p>Welcome to Ajaia! This private draft outlines how engineers ship high-leverage product slices using AI workflows without compromising architecture or code quality.</p>
-    <h2>First-Week Checklist</h2>
+    <h2>First week</h2>
+    <p>This internal guide covers local setup, code review norms, and how we document architectural tradeoffs before shipping.</p>
     <ul>
-      <li>Set up the local workspace with <strong>zero paid external dependencies</strong>.</li>
-      <li>Run the automated test suite (<code>npm test</code>) before opening any pull request.</li>
-      <li>Document deliberate scope cuts and tradeoffs in <u>ARCHITECTURE.md</u>.</li>
+      <li>Boot the app locally with <code>npm install &amp;&amp; npm run dev</code> — no paid external services required.</li>
+      <li>Run <code>npm test</code> and <code>npm run typecheck</code> before opening a pull request.</li>
+      <li>Record deliberate scope cuts in <u>ARCHITECTURE.md</u> alongside the implementation.</li>
     </ul>
-    <h2>Engineering Standards</h2>
-    <p>Every user-supplied rich-text payload and imported file is validated and sanitized on the server before persistence. Authorization checks live at the API boundary—never solely in client UI state.</p>
+    <h2>Security defaults</h2>
+    <p>User-supplied HTML and uploaded files are validated and sanitized on the server before storage. Access checks are enforced in route handlers rather than relying on client state.</p>
   `);
 
   const rfcHtml = sanitizeDocumentHtml(`
-    <h1>API &amp; Persistence Architecture RFC</h1>
-    <p><em>Author:</em> Bob Rivera · <em>Collaborators:</em> Alice Chen (Editor)</p>
-    <h2>Storage Abstraction</h2>
-    <p>To keep local development zero-config while guaranteeing durable serverless persistence in production, the repository layer targets a single <code>StorageAdapter</code> interface:</p>
+    <h2>Storage abstraction</h2>
+    <p>To keep local development zero-config while preserving durable state in production, the repository layer targets a single <code>StorageAdapter</code> contract:</p>
     <ul>
-      <li><strong>Local Development:</strong> Atomic file-backed persistence under <code>./data</code> with per-key async serialization.</li>
-      <li><strong>Production Deployment:</strong> Private Vercel Blob object storage with read-after-write consistency (<code>useCache: false</code>) and authorized attachment streaming.</li>
+      <li><strong>Local and volume storage:</strong> Atomic temp-file rename writes with per-key async serialization.</li>
+      <li><strong>Object storage:</strong> Private Vercel Blob reads with <code>useCache: false</code> and authorized attachment streaming.</li>
     </ul>
-    <h2>Next Steps (2–4 Hours)</h2>
+    <h2>Next steps</h2>
     <ol>
-      <li>Swap the storage adapter to PostgreSQL (Row-Level Security) for high-concurrency multi-tenant workspaces.</li>
-      <li>Introduce CRDT-based real-time co-editing via Yjs + WebSockets.</li>
+      <li>Add a PostgreSQL adapter with row-level security for multi-replica workspaces.</li>
+      <li>Layer Yjs over WebSockets for real-time cursor presence and concurrent edits.</li>
     </ol>
   `);
 
@@ -169,7 +164,7 @@ export function buildSeedDocuments(nowIso: string): DocumentRecord[] {
         },
       ],
       wordCount: wc,
-      excerpt: createExcerpt(item.contentHtml),
+      excerpt: createExcerpt(item.contentHtml, item.title),
       createdAt: nowIso,
       updatedAt: nowIso,
       updatedById: item.ownerId,
