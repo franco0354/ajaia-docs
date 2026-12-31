@@ -78,6 +78,14 @@ npm test           # Run automated Vitest suite
 
 ---
 
+## Screenshots
+
+- **Workspace Dashboard (Owned vs. Shared):** `docs/screenshots/01-dashboard-owned-and-shared.png`
+- **Rich-Text Editor & Version History:** `docs/screenshots/02-editor-toolbar-and-history.png`
+- **Shared Viewer Read-Only Mode:** `docs/screenshots/03-viewer-readonly-mode.png`
+
+---
+
 ## Environment Variables
 
 No environment variables are required for local development. For production deployments, see `.env.example`:
