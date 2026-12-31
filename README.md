@@ -2,7 +2,7 @@
 
 A focused, Google Docs-inspired collaborative workspace built for the **Ajaia Full Stack Product Engineer** assessment. Designed for practical day-to-day team authoring with rich-text formatting, server-validated file imports and attachments, role-based sharing, version history, and zero-config local setup.
 
-> **Live Deployment:** https://ajaia-docs-web-production.up.railway.app  
+> **Live Deployment (Vercel):** https://ajaia-docs-zeta-liart.vercel.app  
 > **Source Repository:** https://github.com/franco0354/ajaia-docs  
 > **Tech Stack:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, TipTap, Zod, `mammoth`, `marked`, `sanitize-html`, `turndown`, Vitest
 

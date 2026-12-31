@@ -1,1 +1,1 @@
-https://ajaia-docs-web-production.up.railway.app
+https://ajaia-docs-zeta-liart.vercel.app
