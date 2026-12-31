@@ -3,12 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Check,
-  ChevronDown,
-  FileText,
-  LogOut,
-} from "lucide-react";
+import { Check, ChevronDown, FileText, LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { getAvatarToneClass, getInitials } from "@/lib/format";
 import type { PublicUser } from "@/types/domain";
@@ -79,10 +74,10 @@ export function AppHeader({
   }
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur-sm">
+    <header className="no-print sticky top-0 z-30 border-b border-border bg-surface/85 backdrop-blur-md">
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6"
+        className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6"
       >
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <Link
@@ -90,11 +85,11 @@ export function AppHeader({
             aria-label="Ajaia Docs home"
             className="ui-transition ui-press flex h-8 shrink-0 items-center gap-2 rounded-lg px-1.5 text-text hover:bg-surface-subtle"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-border-strong bg-surface-subtle text-text">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-primary-fg">
               <FileText className="h-3.5 w-3.5" />
             </span>
-            <span className="hidden font-serif text-base font-semibold tracking-tight sm:inline">
-              Ajaia
+            <span className="hidden text-sm font-semibold tracking-tight sm:inline">
+              Ajaia Docs
             </span>
           </Link>
           {leftSlot}
@@ -112,7 +107,7 @@ export function AppHeader({
               aria-expanded={menuOpen}
               aria-haspopup="menu"
               aria-label="Account menu"
-              className="ui-transition ui-press flex h-8 items-center gap-2 rounded-lg border border-border bg-surface pl-1.5 pr-2 text-left text-xs text-text hover:border-border-strong hover:bg-surface-subtle"
+              className="btn-secondary btn-sm pl-1.5 pr-2"
             >
               <span
                 className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold text-accent-fg ${getAvatarToneClass(currentUser.id)}`}
@@ -131,7 +126,7 @@ export function AppHeader({
                 className="panel-elevated animate-modal-enter absolute right-0 mt-1.5 w-64 p-1.5"
               >
                 <div className="border-b border-border px-2.5 py-2">
-                  <p className="text-xs font-medium text-text">{currentUser.name}</p>
+                  <p className="text-xs font-semibold text-text">{currentUser.name}</p>
                   <p className="truncate font-mono text-[11px] text-text-subtle">
                     {currentUser.email}
                   </p>
@@ -139,7 +134,7 @@ export function AppHeader({
 
                 <div className="px-2 pb-1 pt-2">
                   <p className="text-[11px] font-medium text-text-subtle">
-                    Switch demo account
+                    Switch account
                   </p>
                 </div>
 
@@ -152,8 +147,8 @@ export function AppHeader({
                         type="button"
                         role="menuitem"
                         disabled={switchingEmail !== null}
-                        onClick={() => handleSwitchDemo(demo.email)}
-                        className={`ui-transition ui-press flex min-h-8 w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left ${
+                        onClick={() => void handleSwitchDemo(demo.email)}
+                        className={`ui-transition ui-press flex min-h-8 w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left ${
                           isActive
                             ? "bg-surface-subtle text-text"
                             : "text-text-muted hover:bg-surface-subtle hover:text-text"
@@ -184,8 +179,8 @@ export function AppHeader({
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={handleLogout}
-                    className="ui-transition ui-press flex min-h-8 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-text-muted hover:bg-danger-soft hover:text-danger"
+                    onClick={() => void handleLogout()}
+                    className="ui-transition ui-press flex min-h-8 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-muted hover:bg-danger-soft hover:text-danger"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     Sign out

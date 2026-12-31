@@ -203,7 +203,7 @@ export function ShareModal({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="ui-transition ui-press inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-medium text-accent-fg hover:bg-accent-hover disabled:opacity-60"
+                  className="btn-primary"
                 >
                   <UserPlus className="h-3.5 w-3.5" />
                   Share
@@ -321,7 +321,7 @@ export function ShareModal({
           <button
             type="button"
             onClick={onClose}
-            className="ui-transition ui-press h-8 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-text hover:bg-surface-subtle"
+            className="btn-secondary btn-sm"
           >
             Done
           </button>

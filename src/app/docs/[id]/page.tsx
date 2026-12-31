@@ -43,16 +43,13 @@ export default async function DocumentPage({ params }: PageProps) {
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-text-muted">
             <FileWarning className="h-5 w-5" />
           </div>
-          <h1 className="mt-4 font-serif text-xl font-semibold text-text">
+          <h1 className="mt-4 text-xl font-semibold tracking-tight text-text">
             Document not found
           </h1>
           <p className="mt-1.5 text-xs text-text-muted">
             This document may have been deleted or the URL is incorrect.
           </p>
-          <Link
-            href="/"
-            className="ui-transition ui-press mt-6 inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-medium text-accent-fg hover:bg-accent-hover"
-          >
+          <Link href="/" className="btn-primary mt-6">
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to documents
           </Link>
@@ -74,17 +71,14 @@ export default async function DocumentPage({ params }: PageProps) {
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-danger/30 bg-danger-soft text-danger">
             <ShieldAlert className="h-5 w-5" />
           </div>
-          <h1 className="mt-4 font-serif text-xl font-semibold text-text">
+          <h1 className="mt-4 text-xl font-semibold tracking-tight text-text">
             Access restricted
           </h1>
           <p className="mt-1.5 text-xs text-text-muted">
             Signed in as <span className="font-mono">{currentUser.email}</span>. Ask{" "}
             {doc.ownerName} for access, or switch demo accounts in the header.
           </p>
-          <Link
-            href="/"
-            className="ui-transition ui-press mt-6 inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-medium text-accent-fg hover:bg-accent-hover"
-          >
+          <Link href="/" className="btn-primary mt-6">
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to documents
           </Link>

@@ -76,12 +76,12 @@ export function LoginView({ demoUsers }: LoginViewProps) {
       <ThemeToggle className="absolute right-4 top-4 border border-border bg-surface" />
 
       <main className="w-full max-w-3xl">
-        <div className="mb-8 flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-strong bg-surface text-text">
+        <div className="mb-8 flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-fg shadow-xs">
             <FileText className="h-4 w-4" />
           </span>
           <div>
-            <h1 className="font-serif text-xl font-semibold tracking-tight text-text">
+            <h1 className="text-xl font-semibold tracking-tight text-text">
               Ajaia Docs
             </h1>
             <p className="text-xs text-text-subtle">
@@ -243,7 +243,7 @@ export function LoginView({ demoUsers }: LoginViewProps) {
               <button
                 type="submit"
                 disabled={loading}
-                className="ui-transition ui-press flex h-9 w-full items-center justify-center rounded-lg bg-accent px-4 text-xs font-medium text-accent-fg hover:bg-accent-hover disabled:opacity-60"
+                className="btn-primary w-full"
               >
                 {loading
                   ? "Working…"

@@ -41,7 +41,7 @@ type FilterTab = "all" | "owned" | "shared";
 function AccessBadge({ role }: { role: AccessRole }) {
   if (role === "owner") {
     return (
-      <span className="inline-flex items-center rounded-md bg-surface-subtle px-1.5 py-0.5 text-[11px] font-medium text-text-muted">
+      <span className="inline-flex items-center rounded-md border border-border bg-surface-subtle px-1.5 py-0.5 text-[11px] font-medium text-text-muted">
         Owner
       </span>
     );
@@ -104,8 +104,6 @@ export function DashboardClient({
     });
   }, [documents, tab, query]);
 
-  const shouldStagger = isInitialLoad;
-
   async function handleCreateDocument() {
     setCreating(true);
     try {
@@ -139,7 +137,6 @@ export function DashboardClient({
     const target = documents.find((d) => d.id === docId);
     if (!target || target.title === nextTitle) return;
 
-    // Optimistic update
     const optimisticUpdatedAt = new Date().toISOString();
     setDocuments((prev) =>
       prev.map((d) =>
@@ -187,7 +184,6 @@ export function DashboardClient({
     const target = documents.find((d) => d.id === docId);
     const previous = documents;
 
-    // Optimistic removal
     setDocuments((prev) => prev.filter((d) => d.id !== docId));
     setConfirmDeleteId(null);
 
@@ -235,17 +231,19 @@ export function DashboardClient({
       />
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-        {/* Quiet editorial header */}
+        {/* Clean modern header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <h1 className="font-serif text-2xl font-semibold tracking-tight text-text sm:text-3xl">
-            {firstName}&apos;s documents
-          </h1>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-text">
+              {firstName}&apos;s documents
+            </h1>
+          </div>
 
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setImportOpen(true)}
-              className="ui-transition ui-press inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-text hover:border-border-strong hover:bg-surface-subtle"
+              className="btn-secondary"
             >
               <FileUp className="h-3.5 w-3.5 text-text-muted" />
               Import
@@ -254,7 +252,7 @@ export function DashboardClient({
               type="button"
               onClick={handleCreateDocument}
               disabled={creating}
-              className="ui-transition ui-press inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-medium text-accent-fg hover:bg-accent-hover disabled:opacity-60"
+              className="btn-primary"
             >
               <Plus className="h-3.5 w-3.5" />
               {creating ? "Creating…" : "New document"}
@@ -267,7 +265,7 @@ export function DashboardClient({
           <div
             role="tablist"
             aria-label="Filter documents"
-            className="inline-flex w-fit items-center gap-1 rounded-lg border border-border bg-surface p-1"
+            className="inline-flex w-fit items-center gap-1 rounded-lg border border-border bg-surface-subtle p-1"
           >
             {(
               [
@@ -285,9 +283,9 @@ export function DashboardClient({
                   setIsInitialLoad(false);
                   setTab(item.id);
                 }}
-                className={`ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium ${
+                className={`ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium ${
                   tab === item.id
-                    ? "bg-surface-subtle text-text"
+                    ? "bg-surface text-text shadow-2xs"
                     : "text-text-muted hover:text-text"
                 }`}
               >
@@ -300,7 +298,7 @@ export function DashboardClient({
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-subtle" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-subtle" />
             <input
               type="search"
               aria-label="Search documents"
@@ -309,8 +307,8 @@ export function DashboardClient({
                 setIsInitialLoad(false);
                 setQuery(e.target.value);
               }}
-              placeholder="Filter by title or owner…"
-              className="ui-transition h-9 w-full rounded-lg border border-border bg-surface pl-8 pr-3 text-xs text-text placeholder:text-text-subtle hover:border-border-strong"
+              placeholder="Search documents…"
+              className="ui-transition h-9 w-full rounded-lg border border-border bg-surface pl-8.5 pr-3 text-xs text-text placeholder:text-text-subtle hover:border-border-strong"
             />
           </div>
         </div>
@@ -318,13 +316,13 @@ export function DashboardClient({
         {/* Document list */}
         <section aria-label="Document list" className="mt-4">
           {filteredDocs.length === 0 ? (
-            <div className="panel-surface px-6 py-14 text-center">
-              <p className="text-sm font-medium text-text">No documents here</p>
+            <div className="panel-surface px-6 py-16 text-center">
+              <p className="text-sm font-medium text-text">No documents found</p>
               <p className="mt-1 text-xs text-text-subtle">
                 {tab === "shared"
-                  ? "Documents shared with you will appear in this view."
+                  ? "Documents shared with you will appear here."
                   : query
-                    ? "Try a different search term."
+                    ? "Try adjusting your search query."
                     : "Create a new document or import a .txt, .md, or .docx file."}
               </p>
             </div>
@@ -340,95 +338,99 @@ export function DashboardClient({
                     <li
                       key={doc.id}
                       style={
-                        shouldStagger
+                        isInitialLoad
                           ? { animationDelay: `${Math.min(index, 12) * 20}ms` }
                           : undefined
                       }
-                      className={`group ui-transition flex flex-col justify-between gap-2.5 px-4 py-3.5 hover:bg-surface-subtle/60 sm:flex-row sm:items-center sm:gap-4 ${
-                        shouldStagger ? "animate-row-enter" : ""
+                      className={`group ui-transition flex flex-col justify-between gap-3 px-4 py-4 hover:bg-surface-subtle/50 sm:flex-row sm:items-center sm:gap-4 ${
+                        isInitialLoad ? "animate-row-enter" : ""
                       }`}
                     >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <FileText className="h-3.5 w-3.5 shrink-0 text-text-subtle" />
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
+                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-subtle text-text-muted">
+                          <FileText className="h-4 w-4" />
+                        </span>
 
-                          {isRenaming ? (
-                            <form
-                              onSubmit={(e) => {
-                                e.preventDefault();
-                                void commitRename(doc.id);
-                              }}
-                              className="flex min-w-0 flex-1 items-center gap-1"
-                            >
-                              <input
-                                type="text"
-                                autoFocus
-                                aria-label="New document title"
-                                maxLength={140}
-                                value={renameDraft}
-                                onChange={(e) => setRenameDraft(e.target.value)}
-                                onKeyDown={(e) => {
-                                  if (e.key === "Escape") setRenamingId(null);
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {isRenaming ? (
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault();
+                                  void commitRename(doc.id);
                                 }}
-                                className="h-8 min-w-0 flex-1 rounded-md border border-accent bg-surface px-2 text-sm font-medium text-text"
-                              />
-                              <button
-                                type="submit"
-                                aria-label="Save title"
-                                className="ui-transition ui-press flex h-8 w-8 items-center justify-center rounded-md bg-accent text-accent-fg hover:bg-accent-hover"
+                                className="flex min-w-0 flex-1 items-center gap-1.5"
                               >
-                                <Check className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                aria-label="Cancel rename"
-                                onClick={() => setRenamingId(null)}
-                                className="ui-transition ui-press flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-text-muted hover:bg-surface-subtle"
+                                <input
+                                  type="text"
+                                  autoFocus
+                                  aria-label="New document title"
+                                  maxLength={140}
+                                  value={renameDraft}
+                                  onChange={(e) => setRenameDraft(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Escape") setRenamingId(null);
+                                  }}
+                                  className="h-8 min-w-0 flex-1 rounded-lg border border-accent bg-surface px-2.5 text-sm font-medium text-text"
+                                />
+                                <button
+                                  type="submit"
+                                  aria-label="Save title"
+                                  className="btn-primary btn-sm px-2"
+                                >
+                                  <Check className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label="Cancel rename"
+                                  onClick={() => setRenamingId(null)}
+                                  className="btn-secondary btn-sm px-2"
+                                >
+                                  <X className="h-3.5 w-3.5" />
+                                </button>
+                              </form>
+                            ) : (
+                              <Link
+                                href={`/docs/${doc.id}`}
+                                className="ui-transition truncate text-sm font-semibold text-text hover:text-accent"
                               >
-                                <X className="h-3.5 w-3.5" />
-                              </button>
-                            </form>
-                          ) : (
-                            <Link
-                              href={`/docs/${doc.id}`}
-                              className="ui-transition truncate text-sm font-medium text-text hover:text-accent"
-                            >
-                              {doc.title}
-                            </Link>
-                          )}
+                                {doc.title}
+                              </Link>
+                            )}
 
-                          <AccessBadge role={doc.accessRole} />
-                        </div>
+                            <AccessBadge role={doc.accessRole} />
+                          </div>
 
-                        <p className="mt-1 truncate pl-5.5 text-xs text-text-muted">
-                          {doc.excerpt}
-                        </p>
+                          <p className="mt-1 truncate text-xs text-text-muted">
+                            {doc.excerpt}
+                          </p>
 
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 pl-5.5 text-[11px] text-text-subtle">
-                          <span>{isOwner ? "You" : doc.ownerName}</span>
-                          <span title={formatFullTimestamp(doc.updatedAt)}>
-                            {formatRelativeTime(doc.updatedAt)}
-                          </span>
-                          <span className="font-mono">{doc.wordCount}w</span>
-                          {doc.shareCount > 0 && (
-                            <span className="inline-flex items-center gap-1">
-                              <Users className="h-3 w-3" />
-                              {doc.shareCount}
+                          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-text-subtle">
+                            <span>{isOwner ? "You" : doc.ownerName}</span>
+                            <span title={formatFullTimestamp(doc.updatedAt)}>
+                              {formatRelativeTime(doc.updatedAt)}
                             </span>
-                          )}
-                          {doc.attachmentCount > 0 && (
-                            <span className="inline-flex items-center gap-1">
-                              <Paperclip className="h-3 w-3" />
-                              {doc.attachmentCount}
-                            </span>
-                          )}
+                            <span className="font-mono">{doc.wordCount}w</span>
+                            {doc.shareCount > 0 && (
+                              <span className="inline-flex items-center gap-1">
+                                <Users className="h-3 w-3" />
+                                {doc.shareCount}
+                              </span>
+                            )}
+                            {doc.attachmentCount > 0 && (
+                              <span className="inline-flex items-center gap-1">
+                                <Paperclip className="h-3 w-3" />
+                                {doc.attachmentCount}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 items-center justify-end gap-1 pl-5.5 sm:pl-0">
+                      <div className="flex shrink-0 items-center justify-end gap-1.5 pl-12 sm:pl-0">
                         <Link
                           href={`/docs/${doc.id}`}
-                          className="ui-transition ui-press inline-flex h-8 items-center rounded-md border border-border bg-surface px-2.5 text-xs font-medium text-text hover:border-border-strong hover:bg-surface-subtle"
+                          className="btn-secondary btn-sm"
                         >
                           {doc.accessRole === "viewer" ? "Read" : "Open"}
                         </Link>
@@ -443,7 +445,7 @@ export function DashboardClient({
                               }}
                               title="Rename"
                               aria-label={`Rename ${doc.title}`}
-                              className="ui-transition ui-press flex h-8 w-8 items-center justify-center rounded-md text-text-subtle hover:bg-surface-hover hover:text-text"
+                              className="btn-icon"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
                             </button>
@@ -452,12 +454,12 @@ export function DashboardClient({
                               onClick={() => setShareTarget(doc)}
                               title="Share"
                               aria-label={`Share ${doc.title}`}
-                              className="ui-transition ui-press flex h-8 w-8 items-center justify-center rounded-md text-text-subtle hover:bg-surface-hover hover:text-text"
+                              className="btn-icon"
                             >
                               <Share2 className="h-3.5 w-3.5" />
                             </button>
                             {isDeleting ? (
-                              <div className="flex h-8 items-center gap-1 rounded-md border border-danger/30 bg-danger-soft px-2">
+                              <div className="flex h-8 items-center gap-1.5 rounded-lg border border-danger/30 bg-danger-soft px-2.5">
                                 <button
                                   type="button"
                                   onClick={() => void handleDelete(doc.id)}
@@ -480,7 +482,7 @@ export function DashboardClient({
                                 onClick={() => setConfirmDeleteId(doc.id)}
                                 title="Delete"
                                 aria-label={`Delete ${doc.title}`}
-                                className="ui-transition ui-press flex h-8 w-8 items-center justify-center rounded-md text-text-subtle hover:bg-danger-soft hover:text-danger"
+                                className="btn-icon hover:bg-danger-soft hover:text-danger"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>

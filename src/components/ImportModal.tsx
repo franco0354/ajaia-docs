@@ -234,14 +234,14 @@ export function ImportModal({
             <button
               type="button"
               onClick={onClose}
-              className="ui-transition ui-press h-8 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-text hover:bg-surface-subtle"
+              className="btn-secondary btn-sm"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!selectedFile || uploading}
-              className="ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-medium text-accent-fg hover:bg-accent-hover disabled:opacity-50"
+              className="btn-primary btn-sm"
             >
               <FileUp className="h-3.5 w-3.5" />
               {uploading

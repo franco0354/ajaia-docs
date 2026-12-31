@@ -1,15 +1,10 @@
 /*
- * Design Thesis — Ajaia Docs
- * Direction: Notion-like warm paper paired with Linear-like structural crispness.
- * Surface & Color: A warm alabaster canvas (--bg: #faf9f6) and crisp white document
- * sheet (--surface: #ffffff) in light mode, inverted to low-glare carbon (--bg: #0f1114,
- * --surface: #16181d) in dark mode. A single restrained ink-blue accent (--accent) is
- * reserved for primary actions, active formatting states, and :focus-visible rings
- * (<5% of viewport pixels).
- * Typography: Newsreader serif for editorial document titles and top-level headings,
- * paired with Inter for scannable UI chrome and body text, and JetBrains Mono for
- * inline code and tabular metadata. Two unified border/radius/shadow tiers govern
- * every surface, modal, and interactive control.
+ * Design System — Ajaia Docs
+ * Direction: Modern monochrome SaaS (Vercel / Linear / shadcn aesthetic).
+ * Crisp zinc neutrals (#fafafa canvas, #ffffff cards, #e4e4e7 hairline borders in light;
+ * #09090b canvas, #111113 cards, #27272a borders in dark) with monochrome obsidian primary
+ * buttons, a restrained indigo focus/active accent, and unified button primitives
+ * (.btn-primary, .btn-secondary, .btn-icon) across every screen.
  */
 
 @import "tailwindcss";
@@ -24,6 +19,9 @@
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-text-subtle: var(--text-subtle);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
@@ -35,86 +33,93 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: var(--font-newsreader), Georgia, Cambria, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  --bg: #faf9f6;
+  --bg: #fafafa;
   --surface: #ffffff;
-  --surface-subtle: #f3f1ec;
-  --surface-hover: #ece9e2;
-  --border: #e6e2d9;
-  --border-strong: #d4cfc3;
+  --surface-subtle: #f4f4f5;
+  --surface-hover: #e4e4e7;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
 
-  --text: #1c1917;
-  --text-muted: #57534e;
-  --text-subtle: #78716c;
+  --text: #09090b;
+  --text-muted: #52525b;
+  --text-subtle: #71717a;
 
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-soft: #eff4ff;
+  --primary: #18181b;
+  --primary-hover: #27272a;
+  --primary-fg: #ffffff;
+
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #eef2ff;
   --accent-fg: #ffffff;
 
   --success: #15803d;
-  --success-soft: #eefbf3;
-  --warn: #a16207;
-  --warn-soft: #fef9eb;
-  --danger: #b91c1c;
+  --success-soft: #f0fdf4;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --danger: #dc2626;
   --danger-soft: #fef2f2;
 
   --radius-control: 0.5rem;
   --radius-panel: 0.75rem;
-  --shadow-subtle: 0 1px 2px rgba(28, 25, 23, 0.05);
-  --shadow-elevated: 0 12px 32px rgba(28, 25, 23, 0.12), 0 2px 6px rgba(28, 25, 23, 0.06);
+  --shadow-subtle: 0 1px 2px rgba(9, 9, 11, 0.04);
+  --shadow-elevated: 0 16px 40px rgba(9, 9, 11, 0.12), 0 2px 6px rgba(9, 9, 11, 0.06);
 
   --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 140ms;
   --dur-base: 180ms;
 
-  --avatar-0: #1d4ed8;
+  --avatar-0: #18181b;
   --avatar-1: #047857;
-  --avatar-2: #6d28d9;
+  --avatar-2: #4f46e5;
   --avatar-3: #b45309;
   --avatar-4: #be123c;
-  --avatar-5: #0e7490;
+  --avatar-5: #0369a1;
 
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0f1114;
-  --surface: #16181d;
-  --surface-subtle: #1d2027;
-  --surface-hover: #252932;
-  --border: #262a33;
-  --border-strong: #373c48;
+  --bg: #09090b;
+  --surface: #111113;
+  --surface-subtle: #18181b;
+  --surface-hover: #27272a;
+  --border: #27272a;
+  --border-strong: #3f3f46;
 
-  --text: #f3f4f6;
-  --text-muted: #a1a8b5;
-  --text-subtle: #78808f;
+  --text: #fafafa;
+  --text-muted: #a1a1aa;
+  --text-subtle: #71717a;
 
-  --accent: #3b82f6;
-  --accent-hover: #60a5fa;
-  --accent-soft: rgba(59, 130, 246, 0.16);
+  --primary: #fafafa;
+  --primary-hover: #e4e4e7;
+  --primary-fg: #09090b;
+
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-soft: rgba(99, 102, 241, 0.16);
   --accent-fg: #ffffff;
 
   --success: #4ade80;
-  --success-soft: rgba(74, 222, 128, 0.13);
+  --success-soft: rgba(74, 222, 128, 0.12);
   --warn: #fbbf24;
-  --warn-soft: rgba(251, 191, 36, 0.13);
+  --warn-soft: rgba(251, 191, 36, 0.12);
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.14);
 
-  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-elevated: 0 20px 48px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
 
-  --avatar-0: #2563eb;
+  --avatar-0: #3f3f46;
   --avatar-1: #059669;
-  --avatar-2: #7c3aed;
+  --avatar-2: #6366f1;
   --avatar-3: #d97706;
   --avatar-4: #e11d48;
-  --avatar-5: #0891b2;
+  --avatar-5: #0284c7;
 
   color-scheme: dark;
 }
@@ -127,21 +132,119 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Unified focus-visible ring across every interactive control */
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Unified motion helpers (opacity & transform only) */
+/* Unified motion helpers */
 .ui-transition {
-  transition-property: opacity, transform, background-color, border-color, color;
+  transition-property: opacity, transform, background-color, border-color, color, box-shadow;
   transition-duration: var(--dur-fast);
   transition-timing-function: var(--ease-snappy);
 }
 
 .ui-press:active:not(:disabled) {
   transform: scale(0.98);
+}
+
+/* Unified modern button system (consistent height, radius, font weight & shadow everywhere) */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: var(--radius-control);
+  background-color: var(--primary);
+  color: var(--primary-fg);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: var(--shadow-subtle);
+  cursor: pointer;
+  transition: opacity var(--dur-fast) var(--ease-snappy),
+    transform var(--dur-fast) var(--ease-snappy),
+    background-color var(--dur-fast) var(--ease-snappy);
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: var(--shadow-subtle);
+  cursor: pointer;
+  transition: opacity var(--dur-fast) var(--ease-snappy),
+    transform var(--dur-fast) var(--ease-snappy),
+    background-color var(--dur-fast) var(--ease-snappy),
+    border-color var(--dur-fast) var(--ease-snappy);
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--surface-subtle);
+  border-color: var(--border-strong);
+}
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  height: 2rem;
+  padding: 0 0.65rem;
+  font-size: 0.75rem;
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  width: 2rem;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: opacity var(--dur-fast) var(--ease-snappy),
+    transform var(--dur-fast) var(--ease-snappy),
+    background-color var(--dur-fast) var(--ease-snappy),
+    border-color var(--dur-fast) var(--ease-snappy),
+    color var(--dur-fast) var(--ease-snappy);
+}
+.btn-icon:hover:not(:disabled) {
+  background-color: var(--surface-subtle);
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-icon:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn-icon:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .panel-surface {
@@ -191,7 +294,7 @@ body {
 @keyframes modal-enter {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.99);
+    transform: translateY(8px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -203,7 +306,6 @@ body {
   animation: modal-enter var(--dur-base) var(--ease-snappy) both;
 }
 
-/* Deterministic avatar tones using CSS tokens only */
 .avatar-tone-0 { background-color: var(--avatar-0); }
 .avatar-tone-1 { background-color: var(--avatar-1); }
 .avatar-tone-2 { background-color: var(--avatar-2); }
@@ -211,7 +313,6 @@ body {
 .avatar-tone-4 { background-color: var(--avatar-4); }
 .avatar-tone-5 { background-color: var(--avatar-5); }
 
-/* Horizontal scrollbar hiding for mobile editor toolbar */
 .scrollbar-none {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -224,7 +325,7 @@ body {
 .tiptap-editor .ProseMirror {
   outline: none;
   min-height: 540px;
-  font-size: 16px;
+  font-size: 15.5px;
   line-height: 1.75;
   color: var(--text);
 }
@@ -234,28 +335,28 @@ body {
 }
 
 .tiptap-editor .ProseMirror h1 {
-  font-family: var(--font-serif);
-  font-size: 2.15rem;
-  font-weight: 600;
-  line-height: 1.22;
-  letter-spacing: -0.02em;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
   color: var(--text);
   margin: 0.35em 0 0.55em 0;
 }
 
 .tiptap-editor .ProseMirror h2 {
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 600;
-  line-height: 1.32;
-  letter-spacing: -0.015em;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
   color: var(--text);
-  margin: 1.3em 0 0.45em 0;
+  margin: 1.25em 0 0.45em 0;
 }
 
 .tiptap-editor .ProseMirror h3 {
-  font-size: 1.1rem;
+  font-size: 1.075rem;
   font-weight: 600;
   line-height: 1.4;
+  letter-spacing: -0.01em;
   color: var(--text);
   margin: 1em 0 0.35em 0;
 }
@@ -281,9 +382,9 @@ body {
 }
 
 .tiptap-editor .ProseMirror blockquote {
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--border-strong);
   background-color: var(--surface-subtle);
-  padding: 0.6rem 1rem;
+  padding: 0.65rem 1rem;
   margin: 1rem 0;
   color: var(--text-muted);
   font-style: italic;
@@ -292,16 +393,17 @@ body {
 
 .tiptap-editor .ProseMirror code {
   font-family: var(--font-mono);
-  font-size: 0.86em;
+  font-size: 0.85em;
   background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
   color: var(--text);
-  padding: 0.12rem 0.35rem;
-  border-radius: 0.3rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
 }
 
 .tiptap-editor .ProseMirror pre {
   font-family: var(--font-mono);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   background-color: var(--surface-subtle);
   border: 1px solid var(--border);
   color: var(--text);
@@ -313,6 +415,7 @@ body {
 
 .tiptap-editor .ProseMirror pre code {
   background: transparent;
+  border: none;
   padding: 0;
 }
 

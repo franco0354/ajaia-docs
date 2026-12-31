@@ -298,7 +298,7 @@ export function DocumentEditorClient({
         href="/"
         aria-label="Back to documents"
         title="Back to documents"
-        className="ui-transition ui-press flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-surface-subtle hover:text-text"
+        className="btn-icon shrink-0"
       >
         <ArrowLeft className="h-4 w-4" />
       </Link>
@@ -384,7 +384,7 @@ export function DocumentEditorClient({
             disabled={saveState === "saving"}
             title="Save checkpoint (Ctrl+S)"
             aria-label="Save checkpoint"
-            className="ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-text hover:border-border-strong hover:bg-surface-subtle disabled:opacity-50"
+            className="btn-secondary btn-sm"
           >
             <Save className="h-3.5 w-3.5 text-text-muted" />
             <span className="hidden sm:inline">Save</span>
@@ -395,7 +395,7 @@ export function DocumentEditorClient({
             onClick={() => setImportOpen(true)}
             title="Import file into draft"
             aria-label="Import file into draft"
-            className="ui-transition ui-press hidden h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-2 text-xs font-medium text-text hover:border-border-strong hover:bg-surface-subtle sm:inline-flex"
+            className="btn-secondary btn-sm hidden sm:inline-flex"
           >
             <FileUp className="h-3.5 w-3.5 text-text-muted" />
             <span className="hidden xl:inline">Import</span>
@@ -411,10 +411,10 @@ export function DocumentEditorClient({
         title="Attachments"
         aria-label="Toggle attachments"
         aria-pressed={drawerTab === "attachments"}
-        className={`ui-transition ui-press hidden h-8 items-center gap-1 rounded-lg border px-2 text-xs font-medium sm:inline-flex ${
+        className={`btn-secondary btn-sm hidden sm:inline-flex ${
           drawerTab === "attachments"
             ? "border-accent bg-accent-soft text-accent"
-            : "border-border bg-surface text-text-muted hover:border-border-strong hover:text-text"
+            : ""
         }`}
       >
         <Paperclip className="h-3.5 w-3.5" />
@@ -429,10 +429,10 @@ export function DocumentEditorClient({
         title="Version history"
         aria-label="Toggle version history"
         aria-pressed={drawerTab === "history"}
-        className={`ui-transition ui-press inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-medium ${
+        className={`btn-secondary btn-sm ${
           drawerTab === "history"
             ? "border-accent bg-accent-soft text-accent"
-            : "border-border bg-surface text-text-muted hover:border-border-strong hover:text-text"
+            : ""
         }`}
       >
         <History className="h-3.5 w-3.5" />
@@ -448,9 +448,9 @@ export function DocumentEditorClient({
           title="Export"
           aria-label="Export document"
           aria-expanded={exportOpen}
-          className="ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-2 text-xs font-medium text-text-muted hover:border-border-strong hover:text-text"
+          className="btn-secondary btn-sm"
         >
-          <FileDown className="h-3.5 w-3.5" />
+          <FileDown className="h-3.5 w-3.5 text-text-muted" />
           <span className="hidden lg:inline">Export</span>
         </button>
 
@@ -488,12 +488,12 @@ export function DocumentEditorClient({
         <button
           type="button"
           onClick={() => setShareOpen(true)}
-          className="ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-medium text-accent-fg hover:bg-accent-hover"
+          className="btn-primary btn-sm"
         >
           <Share2 className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Share</span>
           {doc.shares.length > 0 && (
-            <span className="font-mono text-[10px] opacity-85">
+            <span className="font-mono text-[10px] opacity-80">
               {doc.shares.length}
             </span>
           )}
