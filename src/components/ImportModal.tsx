@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FileUp, UploadCloud, X } from "lucide-react";
 import { formatBytes } from "@/lib/format";
 import type { DocumentRecord } from "@/types/domain";
@@ -28,6 +28,15 @@ export function ImportModal({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const isAppendMode = Boolean(targetDocumentId);
@@ -43,21 +52,19 @@ export function ImportModal({
     const validExt = ALLOWED_EXT.some((ext) => lower.endsWith(ext));
     if (!validExt) {
       setSelectedFile(null);
-      setError(
-        `Unsupported file "${file.name}". Please upload a .txt, .md, or .docx file.`
-      );
+      setError(`Unsupported file "${file.name}". Use .txt, .md, or .docx.`);
       return;
     }
 
     if (file.size === 0) {
       setSelectedFile(null);
-      setError("The selected file is empty.");
+      setError("Selected file is empty.");
       return;
     }
 
     if (file.size > MAX_BYTES) {
       setSelectedFile(null);
-      setError("File exceeds the 5 MB size limit.");
+      setError("File exceeds the 5 MB limit.");
       return;
     }
 
@@ -75,7 +82,7 @@ export function ImportModal({
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!selectedFile) {
-      setError("Please select a .txt, .md, or .docx file first.");
+      setError("Select a .txt, .md, or .docx file.");
       return;
     }
 
@@ -118,40 +125,38 @@ export function ImportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-text/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
+      <div className="panel-elevated animate-modal-enter w-full max-w-lg rounded-b-none sm:rounded-b-xl">
+        <div className="flex items-start justify-between border-b border-border px-5 py-4">
           <div>
             <h2
               id="import-modal-title"
-              className="flex items-center gap-2 text-base font-semibold text-slate-900"
+              className="text-sm font-semibold text-text"
             >
-              <FileUp className="h-4 w-4 text-blue-600" />
-              {isAppendMode
-                ? "Import File into Current Draft"
-                : "Import File as Editable Document"}
+              {isAppendMode ? "Import into draft" : "Import document"}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Supported formats: <strong>.txt</strong>, <strong>.md</strong>,{" "}
-              <strong>.docx</strong> (max 5 MB). Formatting is parsed and sanitized on
-              the server.
+            <p className="mt-0.5 text-xs text-text-subtle">
+              Supports .txt, .md, and .docx up to 5 MB.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close import dialog"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="ui-transition ui-press flex h-8 w-8 items-center justify-center rounded-md text-text-subtle hover:bg-surface-subtle hover:text-text"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+        <form onSubmit={handleSubmit} className="space-y-4 px-5 py-4">
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -161,16 +166,15 @@ export function ImportModal({
             onDrop={(e) => {
               e.preventDefault();
               setDragging(false);
-              const file = e.dataTransfer.files?.[0] ?? null;
-              pickFile(file);
+              pickFile(e.dataTransfer.files?.[0] ?? null);
             }}
             onClick={() => inputRef.current?.click()}
-            className={`cursor-pointer rounded-xl border-2 border-dashed p-6 text-center transition ${
+            className={`ui-transition cursor-pointer rounded-lg border border-dashed p-6 text-center ${
               dragging
-                ? "border-blue-500 bg-blue-50/70"
+                ? "border-accent bg-accent-soft"
                 : selectedFile
-                  ? "border-emerald-300 bg-emerald-50/40"
-                  : "border-slate-300 bg-slate-50/60 hover:border-blue-400 hover:bg-blue-50/30"
+                  ? "border-success/50 bg-success-soft"
+                  : "border-border-strong bg-surface-subtle/50 hover:bg-surface-subtle"
             }`}
           >
             <input
@@ -180,24 +184,21 @@ export function ImportModal({
               className="hidden"
               onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
             />
-            <UploadCloud className="mx-auto h-8 w-8 text-blue-600" />
+            <UploadCloud className="mx-auto h-6 w-6 text-text-muted" />
             {selectedFile ? (
               <div className="mt-2">
-                <p className="text-sm font-semibold text-slate-900">
-                  {selectedFile.name}
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {formatBytes(selectedFile.size)} · Click to choose a different file
+                <p className="text-xs font-medium text-text">{selectedFile.name}</p>
+                <p className="mt-0.5 font-mono text-[11px] text-text-subtle">
+                  {formatBytes(selectedFile.size)}
                 </p>
               </div>
             ) : (
               <div className="mt-2">
-                <p className="text-sm font-medium text-slate-800">
-                  Drop a file here, or{" "}
-                  <span className="text-blue-600 underline">browse</span>
+                <p className="text-xs font-medium text-text">
+                  Drop a file here, or <span className="text-accent underline">browse</span>
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Accepts .txt, .md, or .docx up to 5 MB
+                <p className="mt-0.5 text-[11px] text-text-subtle">
+                  .txt, .md, or .docx · max 5 MB
                 </p>
               </div>
             )}
@@ -207,9 +208,9 @@ export function ImportModal({
             <div>
               <label
                 htmlFor="import-doc-title"
-                className="mb-1 block text-xs font-medium text-slate-700"
+                className="mb-1 block text-xs font-medium text-text-muted"
               >
-                Document Title (optional)
+                Title
               </label>
               <input
                 id="import-doc-title"
@@ -217,37 +218,37 @@ export function ImportModal({
                 maxLength={140}
                 value={customTitle}
                 onChange={(e) => setCustomTitle(e.target.value)}
-                placeholder="Defaults to the uploaded filename"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                placeholder="Defaults to filename"
+                className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-text placeholder:text-text-subtle"
               />
             </div>
           )}
 
           {error && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+            <div className="rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger">
               {error}
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex items-center justify-end gap-2 pt-1">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="ui-transition ui-press h-8 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-text hover:bg-surface-subtle"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!selectedFile || uploading}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+              className="ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-medium text-accent-fg hover:bg-accent-hover disabled:opacity-50"
             >
               <FileUp className="h-3.5 w-3.5" />
               {uploading
-                ? "Importing..."
+                ? "Importing…"
                 : isAppendMode
-                  ? "Append to Document"
-                  : "Import & Open Editor"}
+                  ? "Append to draft"
+                  : "Import"}
             </button>
           </div>
         </form>

@@ -6,7 +6,7 @@ import {
   parseImportedFile,
   validateAttachmentFile,
 } from "@/lib/file-import";
-import { htmlToMarkdown, sanitizeDocumentHtml } from "@/lib/sanitize";
+import { createExcerpt, htmlToMarkdown, sanitizeDocumentHtml } from "@/lib/sanitize";
 
 describe("File import parsing, validation, and HTML sanitization", () => {
   it("imports plain .txt files into structured paragraphs and neutralizes HTML", async () => {
@@ -112,5 +112,11 @@ describe("File import parsing, validation, and HTML sanitization", () => {
     expect(md).toContain("## Heading");
     expect(md).toContain("**world**");
     expect(md).toContain("<u>underline</u>");
+
+    const excerpt = createExcerpt(
+      "<h1>Q1 Spec</h1><p>Actual summary content for teammates.</p>",
+      "Q1 Spec"
+    );
+    expect(excerpt).toBe("Actual summary content for teammates.");
   });
 });

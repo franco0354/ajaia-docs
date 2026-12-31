@@ -1,15 +1,223 @@
+/*
+ * Design Thesis — Ajaia Docs
+ * Direction: Notion-like warm paper paired with Linear-like structural crispness.
+ * Surface & Color: A warm alabaster canvas (--bg: #faf9f6) and crisp white document
+ * sheet (--surface: #ffffff) in light mode, inverted to low-glare carbon (--bg: #0f1114,
+ * --surface: #16181d) in dark mode. A single restrained ink-blue accent (--accent) is
+ * reserved for primary actions, active formatting states, and :focus-visible rings
+ * (<5% of viewport pixels).
+ * Typography: Newsreader serif for editorial document titles and top-level headings,
+ * paired with Inter for scannable UI chrome and body text, and JetBrains Mono for
+ * inline code and tabular metadata. Two unified border/radius/shadow tiers govern
+ * every surface, modal, and interactive control.
+ */
+
 @import "tailwindcss";
 
-:root {
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, Cambria, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --surface-subtle: #f3f1ec;
+  --surface-hover: #ece9e2;
+  --border: #e6e2d9;
+  --border-strong: #d4cfc3;
+
+  --text: #1c1917;
+  --text-muted: #57534e;
+  --text-subtle: #78716c;
+
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff4ff;
+  --accent-fg: #ffffff;
+
+  --success: #15803d;
+  --success-soft: #eefbf3;
+  --warn: #a16207;
+  --warn-soft: #fef9eb;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+  --shadow-subtle: 0 1px 2px rgba(28, 25, 23, 0.05);
+  --shadow-elevated: 0 12px 32px rgba(28, 25, 23, 0.12), 0 2px 6px rgba(28, 25, 23, 0.06);
+
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-base: 180ms;
+
+  --avatar-0: #1d4ed8;
+  --avatar-1: #047857;
+  --avatar-2: #6d28d9;
+  --avatar-3: #b45309;
+  --avatar-4: #be123c;
+  --avatar-5: #0e7490;
+
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0f1114;
+  --surface: #16181d;
+  --surface-subtle: #1d2027;
+  --surface-hover: #252932;
+  --border: #262a33;
+  --border-strong: #373c48;
+
+  --text: #f3f4f6;
+  --text-muted: #a1a8b5;
+  --text-subtle: #78808f;
+
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-fg: #ffffff;
+
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.13);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.13);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+
+  --avatar-0: #2563eb;
+  --avatar-1: #059669;
+  --avatar-2: #7c3aed;
+  --avatar-3: #d97706;
+  --avatar-4: #e11d48;
+  --avatar-5: #0891b2;
+
+  color-scheme: dark;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--bg);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Unified focus-visible ring across every interactive control */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Unified motion helpers (opacity & transform only) */
+.ui-transition {
+  transition-property: opacity, transform, background-color, border-color, color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-snappy);
+}
+
+.ui-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.panel-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-subtle);
+}
+
+.panel-elevated {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-elevated);
+}
+
+@keyframes row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-row-enter {
+  animation: row-enter var(--dur-base) var(--ease-snappy) both;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-toast-enter {
+  animation: toast-enter var(--dur-base) var(--ease-snappy) both;
+}
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-enter {
+  animation: modal-enter var(--dur-base) var(--ease-snappy) both;
+}
+
+/* Deterministic avatar tones using CSS tokens only */
+.avatar-tone-0 { background-color: var(--avatar-0); }
+.avatar-tone-1 { background-color: var(--avatar-1); }
+.avatar-tone-2 { background-color: var(--avatar-2); }
+.avatar-tone-3 { background-color: var(--avatar-3); }
+.avatar-tone-4 { background-color: var(--avatar-4); }
+.avatar-tone-5 { background-color: var(--avatar-5); }
+
+/* Horizontal scrollbar hiding for mobile editor toolbar */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* TipTap rich-text document paper styling */
@@ -18,7 +226,7 @@ body {
   min-height: 540px;
   font-size: 16px;
   line-height: 1.75;
-  color: #1e293b;
+  color: var(--text);
 }
 
 .tiptap-editor .ProseMirror p {
@@ -26,28 +234,29 @@ body {
 }
 
 .tiptap-editor .ProseMirror h1 {
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1.25;
+  font-family: var(--font-serif);
+  font-size: 2.15rem;
+  font-weight: 600;
+  line-height: 1.22;
   letter-spacing: -0.02em;
-  color: #0f172a;
-  margin: 0.4em 0 0.55em 0;
+  color: var(--text);
+  margin: 0.35em 0 0.55em 0;
 }
 
 .tiptap-editor .ProseMirror h2 {
-  font-size: 1.45rem;
-  font-weight: 650;
-  line-height: 1.3;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.32;
   letter-spacing: -0.015em;
-  color: #0f172a;
-  margin: 1.2em 0 0.45em 0;
+  color: var(--text);
+  margin: 1.3em 0 0.45em 0;
 }
 
 .tiptap-editor .ProseMirror h3 {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 600;
   line-height: 1.4;
-  color: #1e293b;
+  color: var(--text);
   margin: 1em 0 0.35em 0;
 }
 
@@ -72,49 +281,49 @@ body {
 }
 
 .tiptap-editor .ProseMirror blockquote {
-  border-left: 3px solid #2563eb;
-  background-color: #f8fafc;
+  border-left: 2px solid var(--accent);
+  background-color: var(--surface-subtle);
   padding: 0.6rem 1rem;
   margin: 1rem 0;
-  color: #334155;
+  color: var(--text-muted);
   font-style: italic;
-  border-radius: 0 0.5rem 0.5rem 0;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
 }
 
 .tiptap-editor .ProseMirror code {
   font-family: var(--font-mono);
-  font-size: 0.875em;
-  background-color: #f1f5f9;
-  color: #0f172a;
+  font-size: 0.86em;
+  background-color: var(--surface-subtle);
+  color: var(--text);
   padding: 0.12rem 0.35rem;
   border-radius: 0.3rem;
 }
 
 .tiptap-editor .ProseMirror pre {
   font-family: var(--font-mono);
-  font-size: 0.875rem;
-  background-color: #0f172a;
-  color: #e2e8f0;
-  padding: 0.95rem 1.15rem;
-  border-radius: 0.6rem;
+  font-size: 0.86rem;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius-control);
   overflow-x: auto;
   margin: 1rem 0;
 }
 
 .tiptap-editor .ProseMirror pre code {
   background: transparent;
-  color: inherit;
   padding: 0;
 }
 
 .tiptap-editor .ProseMirror hr {
   border: none;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--border);
   margin: 1.5rem 0;
 }
 
 .tiptap-editor .ProseMirror a {
-  color: #2563eb;
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -127,9 +336,20 @@ body {
 .tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;
-  color: #94a3b8;
+  color: var(--text-subtle);
   pointer-events: none;
   height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media print {
@@ -138,6 +358,7 @@ body {
   }
   body {
     background: #ffffff !important;
+    color: #111111 !important;
   }
   .print-paper {
     box-shadow: none !important;
@@ -145,5 +366,6 @@ body {
     margin: 0 !important;
     padding: 0 !important;
     max-width: 100% !important;
+    background: #ffffff !important;
   }
 }

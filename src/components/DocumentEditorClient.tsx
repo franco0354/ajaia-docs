@@ -5,10 +5,9 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowLeft,
-  CheckCircle2,
+  Check,
   Clock,
   Download,
-  Edit3,
   Eye,
   FileDown,
   FileUp,
@@ -27,7 +26,13 @@ import { AppHeader } from "@/components/AppHeader";
 import { ImportModal } from "@/components/ImportModal";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { ShareModal } from "@/components/ShareModal";
-import { formatBytes, formatRelativeTime, formatTimestamp } from "@/lib/format";
+import { useToast } from "@/components/Toast";
+import {
+  formatBytes,
+  formatFullTimestamp,
+  formatRelativeTime,
+  formatTimestamp,
+} from "@/lib/format";
 import type {
   AccessRole,
   DocumentRecord,
@@ -49,9 +54,9 @@ type DrawerTab = "attachments" | "history" | null;
 
 const REASON_LABELS: Record<string, string> = {
   created: "Created",
-  imported: "File Imported",
-  saved: "Saved Snapshot",
-  "pre-restore": "Before Restore",
+  imported: "Imported",
+  saved: "Saved",
+  "pre-restore": "Before restore",
   restored: "Restored",
 };
 
@@ -63,6 +68,7 @@ export function DocumentEditorClient({
   initialDocument,
   accessRole,
 }: DocumentEditorClientProps) {
+  const { showToast } = useToast();
   const canEdit = accessRole === "owner" || accessRole === "editor";
   const canManageShares = accessRole === "owner";
 
@@ -74,7 +80,6 @@ export function DocumentEditorClient({
   const [charCount, setCharCount] = useState(0);
 
   const [saveState, setSaveState] = useState<SaveState>("saved");
-  const [saveError, setSaveError] = useState<string | null>(null);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -87,7 +92,10 @@ export function DocumentEditorClient({
   const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
   const exportMenuRef = useRef<HTMLDivElement>(null);
-  const latestPayloadRef = useRef({ title: initialDocument.title, contentHtml: initialDocument.contentHtml });
+  const latestPayloadRef = useRef({
+    title: initialDocument.title,
+    contentHtml: initialDocument.contentHtml,
+  });
 
   useEffect(() => {
     latestPayloadRef.current = { title, contentHtml };
@@ -99,23 +107,30 @@ export function DocumentEditorClient({
         setExportOpen(false);
       }
     }
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === "Escape") setExportOpen(false);
+    }
     document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, []);
 
   const persistChanges = useCallback(
-    async (options?: { createSnapshot?: boolean; overrideTitle?: string; overrideHtml?: string }) => {
+    async (options?: { createSnapshot?: boolean }) => {
       if (!canEdit) return;
       if (autosaveTimerRef.current) {
         clearTimeout(autosaveTimerRef.current);
         autosaveTimerRef.current = null;
       }
 
-      const payloadTitle = (options?.overrideTitle ?? latestPayloadRef.current.title).trim() || "Untitled Document";
-      const payloadHtml = options?.overrideHtml ?? latestPayloadRef.current.contentHtml;
+      const payloadTitle =
+        latestPayloadRef.current.title.trim() || "Untitled document";
+      const payloadHtml = latestPayloadRef.current.contentHtml;
 
       setSaveState("saving");
-      setSaveError(null);
       try {
         const res = await fetch(`/api/documents/${doc.id}`, {
           method: "PATCH",
@@ -132,18 +147,24 @@ export function DocumentEditorClient({
         };
         if (!res.ok || !data.document) {
           setSaveState("error");
-          setSaveError(data.error || "Failed to save changes.");
+          showToast({
+            message: data.error || "Failed to save changes",
+            tone: "error",
+          });
           return;
         }
         setDoc(data.document);
         setWordCount(data.document.wordCount);
         setSaveState("saved");
+        if (options?.createSnapshot) {
+          showToast({ message: "Saved version checkpoint" });
+        }
       } catch {
         setSaveState("error");
-        setSaveError("Network error while saving.");
+        showToast({ message: "Network error while saving", tone: "error" });
       }
     },
-    [canEdit, doc.id]
+    [canEdit, doc.id, showToast]
   );
 
   const scheduleAutosave = useCallback(() => {
@@ -163,7 +184,6 @@ export function DocumentEditorClient({
     };
   }, []);
 
-  // Ctrl+S / Cmd+S keyboard shortcut for explicit save + version snapshot
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
@@ -193,12 +213,13 @@ export function DocumentEditorClient({
         error?: string;
       };
       if (!res.ok || !data.document) {
-        setAttachmentError(data.error || "Failed to upload attachment.");
+        setAttachmentError(data.error || "Failed to upload attachment");
         return;
       }
       setDoc(data.document);
+      showToast({ message: `Attached "${file.name}"` });
     } catch {
-      setAttachmentError("Network error while uploading attachment.");
+      setAttachmentError("Network error while uploading attachment");
     } finally {
       setUploadingAttachment(false);
       if (attachmentInputRef.current) {
@@ -207,8 +228,14 @@ export function DocumentEditorClient({
     }
   }
 
-  async function handleDeleteAttachment(attachmentId: string) {
+  async function handleDeleteAttachment(attachmentId: string, filename: string) {
     setAttachmentError(null);
+    const previousDoc = doc;
+    setDoc((prev) => ({
+      ...prev,
+      attachments: prev.attachments.filter((a) => a.id !== attachmentId),
+    }));
+
     try {
       const res = await fetch(`/api/documents/${doc.id}/attachments/${attachmentId}`, {
         method: "DELETE",
@@ -218,12 +245,15 @@ export function DocumentEditorClient({
         error?: string;
       };
       if (!res.ok || !data.document) {
-        setAttachmentError(data.error || "Failed to delete attachment.");
+        setDoc(previousDoc);
+        setAttachmentError(data.error || "Failed to remove attachment");
         return;
       }
       setDoc(data.document);
+      showToast({ message: `Removed "${filename}"` });
     } catch {
-      setAttachmentError("Network error while removing attachment.");
+      setDoc(previousDoc);
+      setAttachmentError("Network error while removing attachment");
     }
   }
 
@@ -239,14 +269,20 @@ export function DocumentEditorClient({
         document?: DocumentRecord;
         error?: string;
       };
-      if (res.ok && data.document) {
-        setDoc(data.document);
-        setTitle(data.document.title);
-        setContentHtml(data.document.contentHtml);
-        setWordCount(data.document.wordCount);
-        setExternalVersionKey(`${data.document.updatedAt}-${versionId}`);
-        setSaveState("saved");
+      if (!res.ok || !data.document) {
+        showToast({
+          message: data.error || "Unable to restore version",
+          tone: "error",
+        });
+        return;
       }
+      setDoc(data.document);
+      setTitle(data.document.title);
+      setContentHtml(data.document.contentHtml);
+      setWordCount(data.document.wordCount);
+      setExternalVersionKey(`${data.document.updatedAt}-${versionId}`);
+      setSaveState("saved");
+      showToast({ message: "Restored previous version" });
     } finally {
       setRestoringVersionId(null);
     }
@@ -257,14 +293,16 @@ export function DocumentEditorClient({
   }
 
   const leftSlot = (
-    <div className="flex min-w-0 flex-1 items-center gap-2">
+    <div className="flex min-w-0 flex-1 items-center gap-1.5">
       <Link
         href="/"
-        title="Back to dashboard"
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+        aria-label="Back to documents"
+        title="Back to documents"
+        className="ui-transition ui-press flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-surface-subtle hover:text-text"
       >
         <ArrowLeft className="h-4 w-4" />
       </Link>
+
       {canEdit ? (
         <input
           type="text"
@@ -286,51 +324,42 @@ export function DocumentEditorClient({
               void persistChanges({ createSnapshot: false });
             }
           }}
-          className="min-w-0 flex-1 truncate rounded-lg border border-transparent bg-transparent px-2 py-1 text-sm font-semibold text-slate-900 outline-none transition hover:border-slate-200 focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-500/20 sm:max-w-md"
+          className="ui-transition h-8 min-w-0 flex-1 truncate rounded-md border border-transparent bg-transparent px-2 text-sm font-medium text-text hover:border-border focus:border-accent focus:bg-surface sm:max-w-sm"
         />
       ) : (
-        <h1 className="truncate px-1 text-sm font-semibold text-slate-900 sm:max-w-md">
+        <h1 className="truncate px-1 text-sm font-medium text-text sm:max-w-sm">
           {title}
         </h1>
       )}
 
-      {accessRole === "owner" ? (
-        <span className="hidden shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 md:inline">
-          Owner
-        </span>
-      ) : accessRole === "editor" ? (
-        <span className="hidden shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 md:inline-flex">
-          <Edit3 className="h-2.5 w-2.5" />
-          Editor
-        </span>
-      ) : (
-        <span className="hidden shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 md:inline-flex">
-          <Eye className="h-2.5 w-2.5" />
-          View Only
+      {accessRole === "viewer" && (
+        <span className="hidden shrink-0 items-center gap-1 rounded-md bg-warn-soft px-2 py-0.5 text-[11px] font-medium text-warn md:inline-flex">
+          <Eye className="h-3 w-3" />
+          View only
         </span>
       )}
     </div>
   );
 
   const rightSlot = (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-1">
       {canEdit && (
-        <div className="hidden items-center gap-1.5 pr-1 text-xs md:flex">
+        <div className="hidden items-center pr-1 text-[11px] md:flex">
           {saveState === "saving" && (
-            <span className="inline-flex items-center gap-1 text-slate-500">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />
-              Saving…
+            <span className="inline-flex items-center gap-1 text-text-subtle">
+              <Loader2 className="h-3 w-3 animate-spin" />
+              Saving
             </span>
           )}
           {saveState === "saved" && (
-            <span className="inline-flex items-center gap-1 text-emerald-700">
-              <CheckCircle2 className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1 text-text-subtle">
+              <Check className="h-3 w-3 text-success" />
               Saved
             </span>
           )}
           {saveState === "unsaved" && (
-            <span className="inline-flex items-center gap-1 text-amber-700">
-              <Clock className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1 text-warn">
+              <Clock className="h-3 w-3" />
               Unsaved
             </span>
           )}
@@ -338,10 +367,10 @@ export function DocumentEditorClient({
             <button
               type="button"
               onClick={() => void persistChanges({ createSnapshot: false })}
-              className="inline-flex items-center gap-1 font-medium text-rose-600 hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-danger hover:underline"
             >
-              <AlertCircle className="h-3.5 w-3.5" />
-              Retry save
+              <AlertCircle className="h-3 w-3" />
+              Retry
             </button>
           )}
         </div>
@@ -353,20 +382,22 @@ export function DocumentEditorClient({
             type="button"
             onClick={() => void persistChanges({ createSnapshot: true })}
             disabled={saveState === "saving"}
-            title="Save version snapshot (Ctrl+S)"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            title="Save checkpoint (Ctrl+S)"
+            aria-label="Save checkpoint"
+            className="ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-text hover:border-border-strong hover:bg-surface-subtle disabled:opacity-50"
           >
-            <Save className="h-3.5 w-3.5 text-blue-600" />
+            <Save className="h-3.5 w-3.5 text-text-muted" />
             <span className="hidden sm:inline">Save</span>
           </button>
 
           <button
             type="button"
             onClick={() => setImportOpen(true)}
-            title="Import .txt, .md, or .docx into this draft"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+            title="Import file into draft"
+            aria-label="Import file into draft"
+            className="ui-transition ui-press hidden h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-2 text-xs font-medium text-text hover:border-border-strong hover:bg-surface-subtle sm:inline-flex"
           >
-            <FileUp className="h-3.5 w-3.5 text-slate-500" />
+            <FileUp className="h-3.5 w-3.5 text-text-muted" />
             <span className="hidden xl:inline">Import</span>
           </button>
         </>
@@ -377,15 +408,17 @@ export function DocumentEditorClient({
         onClick={() =>
           setDrawerTab((prev) => (prev === "attachments" ? null : "attachments"))
         }
-        title="Document attachments"
-        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+        title="Attachments"
+        aria-label="Toggle attachments"
+        aria-pressed={drawerTab === "attachments"}
+        className={`ui-transition ui-press hidden h-8 items-center gap-1 rounded-lg border px-2 text-xs font-medium sm:inline-flex ${
           drawerTab === "attachments"
-            ? "border-blue-300 bg-blue-50 text-blue-700"
-            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            ? "border-accent bg-accent-soft text-accent"
+            : "border-border bg-surface text-text-muted hover:border-border-strong hover:text-text"
         }`}
       >
         <Paperclip className="h-3.5 w-3.5" />
-        <span>{doc.attachments.length}</span>
+        <span className="font-mono text-[11px]">{doc.attachments.length}</span>
       </button>
 
       <button
@@ -394,47 +427,58 @@ export function DocumentEditorClient({
           setDrawerTab((prev) => (prev === "history" ? null : "history"))
         }
         title="Version history"
-        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+        aria-label="Toggle version history"
+        aria-pressed={drawerTab === "history"}
+        className={`ui-transition ui-press inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-medium ${
           drawerTab === "history"
-            ? "border-blue-300 bg-blue-50 text-blue-700"
-            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            ? "border-accent bg-accent-soft text-accent"
+            : "border-border bg-surface text-text-muted hover:border-border-strong hover:text-text"
         }`}
       >
         <History className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">{doc.versions.length}</span>
+        <span className="hidden font-mono text-[11px] sm:inline">
+          {doc.versions.length}
+        </span>
       </button>
 
-      <div className="relative" ref={exportMenuRef}>
+      <div className="relative hidden sm:block" ref={exportMenuRef}>
         <button
           type="button"
           onClick={() => setExportOpen((prev) => !prev)}
-          title="Export document"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          title="Export"
+          aria-label="Export document"
+          aria-expanded={exportOpen}
+          className="ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-2 text-xs font-medium text-text-muted hover:border-border-strong hover:text-text"
         >
           <FileDown className="h-3.5 w-3.5" />
           <span className="hidden lg:inline">Export</span>
         </button>
 
         {exportOpen && (
-          <div className="absolute right-0 mt-1.5 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+          <div
+            role="menu"
+            className="panel-elevated animate-modal-enter absolute right-0 mt-1.5 w-44 p-1"
+          >
             <a
+              role="menuitem"
               href={`/api/documents/${doc.id}/export`}
               onClick={() => setExportOpen(false)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+              className="ui-transition flex min-h-8 items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-text hover:bg-surface-subtle"
             >
-              <Download className="h-3.5 w-3.5 text-blue-600" />
-              Download Markdown (.md)
+              <Download className="h-3.5 w-3.5 text-text-muted" />
+              Markdown (.md)
             </a>
             <button
               type="button"
+              role="menuitem"
               onClick={() => {
                 setExportOpen(false);
                 window.print();
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+              className="ui-transition flex min-h-8 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-text hover:bg-surface-subtle"
             >
-              <Printer className="h-3.5 w-3.5 text-slate-500" />
-              Print / Save as PDF
+              <Printer className="h-3.5 w-3.5 text-text-muted" />
+              Print / PDF
             </button>
           </div>
         )}
@@ -444,12 +488,12 @@ export function DocumentEditorClient({
         <button
           type="button"
           onClick={() => setShareOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-blue-700"
+          className="ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-medium text-accent-fg hover:bg-accent-hover"
         >
           <Share2 className="h-3.5 w-3.5" />
-          Share
+          <span className="hidden sm:inline">Share</span>
           {doc.shares.length > 0 && (
-            <span className="rounded-full bg-white/20 px-1.5 text-[10px]">
+            <span className="font-mono text-[10px] opacity-85">
               {doc.shares.length}
             </span>
           )}
@@ -459,7 +503,7 @@ export function DocumentEditorClient({
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-bg">
       <AppHeader
         currentUser={currentUser}
         demoUsers={demoUsers}
@@ -469,21 +513,14 @@ export function DocumentEditorClient({
       />
 
       {!canEdit && (
-        <div className="no-print border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-xs font-medium text-amber-900">
-          <Eye className="mr-1.5 inline h-3.5 w-3.5 text-amber-700" />
-          You have <strong>View-only access</strong> to this shared document (owned by{" "}
-          {doc.ownerName}). Editing, renaming, and uploads are disabled.
+        <div className="no-print border-b border-warn/25 bg-warn-soft px-4 py-2 text-center text-xs text-warn">
+          <Eye className="mr-1.5 inline h-3.5 w-3.5" />
+          View-only access. Owned by {doc.ownerName}.
         </div>
       )}
 
-      {saveError && (
-        <div className="no-print border-b border-rose-200 bg-rose-50 px-4 py-2 text-center text-xs font-medium text-rose-700">
-          {saveError}
-        </div>
-      )}
-
-      <div className="flex flex-1">
-        <div className="min-w-0 flex-1">
+      <div className="relative flex flex-1">
+        <main className="min-w-0 flex-1">
           <RichTextEditor
             initialHtml={contentHtml}
             externalVersionKey={externalVersionKey}
@@ -495,20 +532,24 @@ export function DocumentEditorClient({
               scheduleAutosave();
             }}
           />
-        </div>
+        </main>
 
-        {/* Collapsible Right Drawer: Attachments or Version History */}
         {drawerTab && (
-          <aside className="no-print w-full max-w-sm shrink-0 border-l border-slate-200 bg-white">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+          <aside
+            aria-label={
+              drawerTab === "attachments" ? "Attachments panel" : "Version history panel"
+            }
+            className="no-print fixed inset-x-0 bottom-0 z-40 max-h-[75vh] overflow-y-auto border-t border-border bg-surface shadow-lg lg:static lg:z-auto lg:max-h-none lg:w-80 lg:shrink-0 lg:border-l lg:border-t-0 lg:shadow-none"
+          >
+            <div className="sticky top-0 flex items-center justify-between border-b border-border bg-surface px-4 py-2.5">
               <div className="flex gap-1">
                 <button
                   type="button"
                   onClick={() => setDrawerTab("attachments")}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  className={`ui-transition ui-press h-8 rounded-md px-2.5 text-xs font-medium ${
                     drawerTab === "attachments"
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600 hover:bg-slate-100"
+                      ? "bg-surface-subtle text-text"
+                      : "text-text-muted hover:text-text"
                   }`}
                 >
                   Attachments ({doc.attachments.length})
@@ -516,20 +557,20 @@ export function DocumentEditorClient({
                 <button
                   type="button"
                   onClick={() => setDrawerTab("history")}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  className={`ui-transition ui-press h-8 rounded-md px-2.5 text-xs font-medium ${
                     drawerTab === "history"
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600 hover:bg-slate-100"
+                      ? "bg-surface-subtle text-text"
+                      : "text-text-muted hover:text-text"
                   }`}
                 >
-                  History ({doc.versions.length})
+                  Version history ({doc.versions.length})
                 </button>
               </div>
               <button
                 type="button"
                 onClick={() => setDrawerTab(null)}
                 aria-label="Close side panel"
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="ui-transition ui-press flex h-8 w-8 items-center justify-center rounded-md text-text-subtle hover:bg-surface-subtle hover:text-text"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -538,7 +579,7 @@ export function DocumentEditorClient({
             {drawerTab === "attachments" ? (
               <div className="space-y-4 p-4">
                 {canEdit && (
-                  <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4 text-center">
+                  <div className="rounded-lg border border-dashed border-border-strong bg-surface-subtle/50 p-4 text-center">
                     <input
                       ref={attachmentInputRef}
                       type="file"
@@ -552,56 +593,60 @@ export function DocumentEditorClient({
                       type="button"
                       disabled={uploadingAttachment}
                       onClick={() => attachmentInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                      className="ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-text hover:border-border-strong hover:bg-surface-subtle disabled:opacity-60"
                     >
-                      <Upload className="h-3.5 w-3.5" />
-                      {uploadingAttachment ? "Uploading…" : "Attach File"}
+                      <Upload className="h-3.5 w-3.5 text-text-muted" />
+                      {uploadingAttachment ? "Uploading…" : "Attach file"}
                     </button>
-                    <p className="mt-2 text-[11px] text-slate-500">
-                      Allowed: .pdf, .png, .jpg, .webp, .txt, .md, .docx (max 4 MB)
+                    <p className="mt-2 text-[11px] text-text-subtle">
+                      .pdf, .png, .jpg, .webp, .txt, .md, .docx · max 4 MB
                     </p>
                   </div>
                 )}
 
                 {attachmentError && (
-                  <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                  <div className="rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger">
                     {attachmentError}
                   </div>
                 )}
 
                 {doc.attachments.length === 0 ? (
-                  <p className="py-6 text-center text-xs text-slate-500">
-                    No files attached to this document yet.
+                  <p className="py-6 text-center text-xs text-text-subtle">
+                    No files attached.
                   </p>
                 ) : (
-                  <ul className="space-y-2">
+                  <ul role="list" className="space-y-2">
                     {doc.attachments.map((att) => (
                       <li
                         key={att.id}
-                        className="flex items-start justify-between gap-2 rounded-xl border border-slate-200 p-3"
+                        className="flex items-start justify-between gap-2 rounded-lg border border-border p-3"
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-semibold text-slate-900">
+                          <p className="truncate text-xs font-medium text-text">
                             {att.filename}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-slate-500">
-                            {formatBytes(att.sizeBytes)} · by {att.uploadedByName}
+                          <p className="mt-0.5 font-mono text-[11px] text-text-subtle">
+                            {formatBytes(att.sizeBytes)} · {att.uploadedByName}
                           </p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-1">
+                        <div className="flex shrink-0 items-center gap-0.5">
                           <a
                             href={`/api/documents/${doc.id}/attachments/${att.id}`}
                             title={`Download ${att.filename}`}
-                            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
+                            aria-label={`Download ${att.filename}`}
+                            className="ui-transition ui-press flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-surface-subtle hover:text-text"
                           >
                             <Download className="h-3.5 w-3.5" />
                           </a>
                           {canEdit && (
                             <button
                               type="button"
-                              onClick={() => void handleDeleteAttachment(att.id)}
+                              onClick={() =>
+                                void handleDeleteAttachment(att.id, att.filename)
+                              }
                               title={`Remove ${att.filename}`}
-                              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                              aria-label={`Remove ${att.filename}`}
+                              className="ui-transition ui-press flex h-8 w-8 items-center justify-center rounded-md text-text-subtle hover:bg-danger-soft hover:text-danger"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -614,42 +659,46 @@ export function DocumentEditorClient({
               </div>
             ) : (
               <div className="space-y-3 p-4">
-                <p className="text-[11px] text-slate-500">
-                  Press <strong>Save</strong> (or <code>Ctrl+S</code>) anytime to capture
-                  a named checkpoint you can restore later.
+                <p className="text-[11px] text-text-subtle">
+                  Press Save or <kbd className="font-mono">Ctrl+S</kbd> to record a
+                  checkpoint.
                 </p>
 
-                <ul className="space-y-2.5">
+                <ul role="list" className="space-y-2">
                   {doc.versions.map((ver, idx) => (
                     <li
                       key={ver.id}
-                      className="rounded-xl border border-slate-200 p-3"
+                      className="rounded-lg border border-border p-3"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                        <span className="rounded-md bg-surface-subtle px-1.5 py-0.5 text-[10px] font-medium text-text-muted">
                           {REASON_LABELS[ver.reason] || ver.reason}
                         </span>
-                        <span className="text-[11px] text-slate-400">
+                        <span
+                          title={formatFullTimestamp(ver.createdAt)}
+                          className="font-mono text-[11px] text-text-subtle"
+                        >
                           {formatTimestamp(ver.createdAt)}
                         </span>
                       </div>
-                      <p className="mt-1.5 truncate text-xs font-semibold text-slate-900">
+                      <p className="mt-1.5 truncate text-xs font-medium text-text">
                         {ver.title}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-slate-500">
-                        {ver.wordCount} words · {ver.savedByName}
+                      <p className="mt-0.5 text-[11px] text-text-subtle">
+                        <span className="font-mono">{ver.wordCount}w</span> ·{" "}
+                        {ver.savedByName}
                       </p>
                       {canEdit && idx > 0 && (
                         <button
                           type="button"
                           disabled={restoringVersionId !== null}
                           onClick={() => void handleRestoreVersion(ver.id)}
-                          className="mt-2 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-50"
+                          className="ui-transition ui-press mt-2 inline-flex h-8 items-center gap-1 rounded-md border border-border bg-surface-subtle px-2.5 text-[11px] font-medium text-text hover:border-border-strong disabled:opacity-50"
                         >
                           <RotateCcw className="h-3 w-3" />
                           {restoringVersionId === ver.id
                             ? "Restoring…"
-                            : "Restore this version"}
+                            : "Restore version"}
                         </button>
                       )}
                     </li>
@@ -661,19 +710,16 @@ export function DocumentEditorClient({
         )}
       </div>
 
-      {/* Bottom Status Bar */}
-      <footer className="no-print border-t border-slate-200 bg-white px-4 py-2 text-[11px] text-slate-500 sm:px-6">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+      <footer className="no-print border-t border-border bg-surface px-4 py-2 text-[11px] text-text-subtle sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <span>{wordCount} words</span>
-            {charCount > 0 && <span>{charCount} characters</span>}
-            <span>
-              Owner: <strong className="font-medium text-slate-700">{doc.ownerName}</strong>
-            </span>
+            <span className="font-mono">{wordCount} words</span>
+            {charCount > 0 && <span className="font-mono">{charCount} chars</span>}
+            <span>Owner: {doc.ownerName}</span>
           </div>
-          <div>
-            Last updated {formatRelativeTime(doc.updatedAt)} by {doc.updatedByName}
-          </div>
+          <span title={formatFullTimestamp(doc.updatedAt)}>
+            Updated {formatRelativeTime(doc.updatedAt)} by {doc.updatedByName}
+          </span>
         </div>
       </footer>
 
@@ -687,6 +733,7 @@ export function DocumentEditorClient({
           setWordCount(updatedDoc.wordCount);
           setExternalVersionKey(`${updatedDoc.updatedAt}-imported`);
           setSaveState("saved");
+          showToast({ message: "Appended imported content to draft" });
         }}
       />
 

@@ -66,9 +66,39 @@ export function countWords(html: string): number {
   return plain.split(/\s+/).filter(Boolean).length;
 }
 
-export function createExcerpt(html: string, maxLength = 150): string {
-  const plain = extractPlainText(html);
-  if (!plain) return "Empty document";
+export function createExcerpt(
+  html: string,
+  title?: string,
+  maxLength = 150
+): string {
+  // Strip leading <h1> block if it duplicates the document title
+  let sourceHtml = html;
+  if (title) {
+    const leadingH1 = sourceHtml.match(/^\s*<h1[^>]*>([\s\S]*?)<\/h1>/i);
+    if (leadingH1) {
+      const h1Text = extractPlainText(leadingH1[1]).toLowerCase();
+      const normTitle = title.trim().toLowerCase();
+      if (h1Text === normTitle || normTitle.startsWith(h1Text) || h1Text.startsWith(normTitle)) {
+        sourceHtml = sourceHtml.slice(leadingH1[0].length);
+      }
+    }
+  }
+
+  let plain = extractPlainText(sourceHtml);
+  if (title) {
+    const trimmedTitle = title.trim();
+    if (
+      trimmedTitle.length > 0 &&
+      plain.toLowerCase().startsWith(trimmedTitle.toLowerCase())
+    ) {
+      plain = plain
+        .slice(trimmedTitle.length)
+        .replace(/^[\s\-—:·|]+/, "")
+        .trim();
+    }
+  }
+
+  if (!plain) return "No content yet";
   if (plain.length <= maxLength) return plain;
   return `${plain.slice(0, maxLength - 1).trimEnd()}…`;
 }
