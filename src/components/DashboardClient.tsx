@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
+import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { ImportModal } from "@/components/ImportModal";
 import { ShareModal } from "@/components/ShareModal";
 import { useToast } from "@/components/Toast";
@@ -79,7 +80,8 @@ export function DashboardClient({
   const [shareTarget, setShareTarget] = useState<DocumentSummary | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<DocumentSummary | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const ownedCount = useMemo(
     () => documents.filter((d) => d.accessRole === "owner").length,
@@ -180,15 +182,16 @@ export function DashboardClient({
     }
   }
 
-  async function handleDelete(docId: string) {
-    const target = documents.find((d) => d.id === docId);
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    const target = deleteTarget;
     const previous = documents;
 
-    setDocuments((prev) => prev.filter((d) => d.id !== docId));
-    setConfirmDeleteId(null);
+    setDeleting(true);
+    setDocuments((prev) => prev.filter((d) => d.id !== target.id));
 
     try {
-      const res = await fetch(`/api/documents/${docId}`, { method: "DELETE" });
+      const res = await fetch(`/api/documents/${target.id}`, { method: "DELETE" });
       if (!res.ok) {
         const data = (await res.json()) as { error?: string };
         setDocuments(previous);
@@ -198,10 +201,13 @@ export function DashboardClient({
         });
         return;
       }
-      showToast({ message: `Deleted "${target?.title ?? "document"}"` });
+      setDeleteTarget(null);
+      showToast({ message: `Deleted "${target.title}"` });
     } catch {
       setDocuments(previous);
       showToast({ message: "Network error while deleting", tone: "error" });
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -332,7 +338,6 @@ export function DashboardClient({
                 {filteredDocs.map((doc, index) => {
                   const isOwner = doc.accessRole === "owner";
                   const isRenaming = renamingId === doc.id;
-                  const isDeleting = confirmDeleteId === doc.id;
 
                   return (
                     <li
@@ -458,35 +463,15 @@ export function DashboardClient({
                             >
                               <Share2 className="h-3.5 w-3.5" />
                             </button>
-                            {isDeleting ? (
-                              <div className="flex h-8 items-center gap-1.5 rounded-lg border border-danger/30 bg-danger-soft px-2.5">
-                                <button
-                                  type="button"
-                                  onClick={() => void handleDelete(doc.id)}
-                                  className="text-xs font-medium text-danger hover:underline"
-                                >
-                                  Delete
-                                </button>
-                                <span className="text-text-subtle">/</span>
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmDeleteId(null)}
-                                  className="text-xs text-text-muted hover:underline"
-                                >
-                                  Cancel
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(doc.id)}
-                                title="Delete"
-                                aria-label={`Delete ${doc.title}`}
-                                className="btn-icon hover:bg-danger-soft hover:text-danger"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            )}
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(doc)}
+                              title="Delete"
+                              aria-label={`Delete ${doc.title}`}
+                              className="btn-icon hover:bg-danger-soft hover:text-danger"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
                           </>
                         )}
                       </div>
@@ -523,6 +508,14 @@ export function DashboardClient({
           }
         />
       )}
+
+      <DeleteConfirmModal
+        open={Boolean(deleteTarget)}
+        documentTitle={deleteTarget?.title ?? ""}
+        deleting={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
     </div>
   );
 }
